@@ -167,19 +167,19 @@ function compute(){
     if (l.pending) { pendingAmt += l.amount; pendingCnt++; return; }
     paid[e.payer] += l.amount;
     for (const p in l.shares) owed[p] += l.shares[p];
-    if (e.group === 'mov') {
-      for (const p in l.shares) if (p !== e.payer) { const k = p+'|'+e.payer; movPay[k] = (movPay[k]||0) + l.shares[p]; }
-    } else {
-      rPaid[e.payer] += l.amount;
-      for (const p in l.shares) rOwed[p] += l.shares[p];
-    }
+    // Deuda de persona a persona: lo que p consumio de un gasto que pago otro (sin intermediarios)
+    for (const p in l.shares) if (p !== e.payer) { const k = p+'|'+e.payer; movPay[k] = (movPay[k]||0) + l.shares[p]; }
   }));
-  const net = {}, rNet = {};
-  IDS.forEach(i => { net[i] = paid[i] - owed[i]; rNet[i] = rPaid[i] - rOwed[i]; });
-  const movT = [];
-  Object.keys(movPay).forEach(k => { const [a,b] = k.split('|'); const d = movPay[k] - (movPay[b+'|'+a]||0);
-    if (d > 0) movT.push({from:a, to:b, amount:d, group:'mov'}); });
-  const transfers = movT.concat(greedy(rNet));
+  const net = {};
+  IDS.forEach(i => { net[i] = paid[i] - owed[i]; });
+  // Cada par de personas se salda directamente: se cruza lo que uno le debe al otro con lo que el otro le debe a el.
+  const transfers = [];
+  IDS.forEach((a,i) => IDS.slice(i+1).forEach(b => {
+    const d = (movPay[a+'|'+b]||0) - (movPay[b+'|'+a]||0);
+    if (d > 0) transfers.push({from:a, to:b, amount:d, group:'rest'});
+    else if (d < 0) transfers.push({from:b, to:a, amount:-d, group:'rest'});
+  }));
+  transfers.sort((x,y) => IDS.indexOf(x.from) - IDS.indexOf(y.from) || y.amount - x.amount);
   const aldoCost = ST.amt.aldoCost != null ? ST.amt.aldoCost : D.mov.aldoCost;
   const mov = {fee: D.mov.fee, marceloCost: D.mov.marceloCost, aldoCost, assumed: ST.amt.aldoCost != null ? false : D.mov.assumed,
                pool: D.mov.fee * 6};
@@ -205,18 +205,16 @@ function waPerson(p){
   const n = C.net[p];
   o.push(n<0 ? `*Total a pagar:* S/ ${fm(-n)}` : n>0 ? `*Te deben:* S/ ${fm(n)}` : '*Estás a mano* ✅', '');
   C.transfers.forEach(t => {
-    if (t.from===p) o.push(`💸 *Págale S/ ${fm(t.amount)} a ${nm(t.to)}* _(${grpName(t)})_`);
-    if (t.to===p) o.push(`✅ ${nm(t.from)} te paga S/ ${fm(t.amount)} _(${grpName(t)})_`);
+    if (t.from===p) o.push(`💸 *Págale S/ ${fm(t.amount)} a ${nm(t.to)}*`);
+    if (t.to===p) o.push(`✅ ${nm(t.from)} te paga S/ ${fm(t.amount)}`);
   });
-  o.push('', '_Movilidad: S/ 80 a cada conductor por persona; los conductores no se pagan entre sí. El resto del viaje va compensado. Pagos por Plin / Yape._');
+  o.push('', '_Cada pago es de persona a persona: lo que tú consumiste de lo que pagó el otro, menos lo que el otro consumió de lo que pagaste tú. Pagos por Plin / Yape._');
   if (C.pendingAmt > 0) o.push(`⚠️ _Cuenta provisional: faltan S/ ${fm(C.pendingAmt)} por asignar._`);
   return o.join('\n');
 }
 function waGeneral(){
-  const o = ['🌊 *PARACAS · Cuentas del viaje*', `_Total del viaje: S/ ${fm(C.total)} (incluye movilidad a S/ 160 por persona) · todo en soles_`, '', '*Movilidad (S/ 80 a cada conductor):*'];
-  C.transfers.filter(t=>t.group==='mov').forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
-  o.push('_Marcelo y Aldo no se pagan entre sí._', '', '*Resto del viaje:*');
-  C.transfers.filter(t=>t.group!=='mov').forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
+  const o = ['🌊 *PARACAS · Cuentas del viaje*', `_Total del viaje: S/ ${fm(C.total)} (incluye movilidad a S/ 160 por persona) · todo en soles_`, '', '*¿Quién le yapea a quién? (de persona a persona)*'];
+  C.transfers.forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
   o.push('', '*Balance de cada uno (todo incluido):*');
   IDS.forEach(p => { const n = C.net[p];
     o.push(`• ${nm(p)}: parte ${fm(C.owed[p])} − pagó ${fm(C.paid[p])} =*${n<0 ? 'debe '+fm(-n) : n>0 ? 'le deben '+fm(n) : 'a mano'}*`); });
@@ -289,16 +287,15 @@ function generalView(){
     return `<details data-k="g-${e.id}"><summary><span class="ic">${e.icon}</span><span class="t"><b>${e.title}</b><span>${e.day} · pagó ${nm(e.payer)}</span></span><span class="a">${fmt(e.total)}</span><span class="ch">▶</span></summary>
       <div class="lines">${lines}${e.note?`<div class="note">${e.note}</div>`:''}</div></details>`;
   }).join('');
-  const movT = C.transfers.filter(t=>t.group==='mov'), restT = C.transfers.filter(t=>t.group!=='mov');
+  const restT = C.transfers;
   return `
   <div class="hero" style="background:linear-gradient(135deg,#0f172a,#334155)"><small>Total del viaje (movilidad a S/ 160 por persona)</small><div class="big">${fmt(C.total)}</div><small>${C.vis.length} gastos · parte promedio ${fmt(C.total/6)} por persona</small></div>
   ${pendBanner()}
-  <h2>1 · Movilidad (combustible + peajes)</h2>
-  ${movCard()}
-  <div class="card"><h3>Quién paga movilidad</h3>${transfersHTML(movT)}<p class="dim">Marcelo y Aldo no se pagan entre sí: sus S/ 80 se anulan.</p></div>
-  <h2>2 · Resto del viaje: ¿quién le paga a quién?</h2>
-  <div class="card">${transfersHTML(restT)}<p class="dim">Las deudas se compensan entre todos para hacer pocas transferencias.</p></div>
+  <h2>1 · ¿Quién le yapea a quién?</h2>
+  <div class="card">${transfersHTML(restT)}<p class="dim">${restT.length} pagos. Cada uno es de persona a persona: lo que uno consumió de lo que pagó el otro, menos lo que el otro consumió de lo que pagó él.</p></div>
   ${waButtons('general')}
+  <h2>2 · Movilidad (combustible + peajes)</h2>
+  ${movCard()}
   <h2>Balance de cada uno (todo incluido)</h2>
   <div class="card"><table><tr><th>Persona</th><th>Su parte</th><th>Pagó</th><th>Resultado</th></tr>${bal}</table>
   <p class="dim">Resultado = lo que pagó − su parte. En rojo debe pagar; en verde le deben. Los S/ 480 de cada auto cuentan como pagados por su conductor.</p></div>
@@ -309,13 +306,13 @@ function generalView(){
 function personView(id){
   const p = P[id], owed = C.owed[id], paid = C.paid[id], net = C.net[id];
   const out = C.transfers.filter(t=>t.from===id), inn = C.transfers.filter(t=>t.to===id);
-  const outH = out.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span>Págale a <b>${nm(t.to)}</b> <small>(${grpName(t)})</small></span><b>${fmt(t.amount)} ›</b></div>`).join('');
-  const inH = inn.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span><b>${nm(t.from)}</b> te paga <small>(${grpName(t)})</small></span><b>${fmt(t.amount)} ›</b></div>`).join('');
-  let head;
-  if (net < 0) head = ['Te toca pagar (total)', fmt(-net)];
-  else if (net > 0) head = ['Te deben (neto)', fmt(net)];
-  else head = ['Estás a mano','S/ 0.00'];
-  const drvNote = DRIVERS.includes(id) ? `<p class="dim" style="color:#fff;opacity:.85">Tus S/ 80 de movilidad con el otro conductor se anulan entre ustedes.</p>` : '';
+  const outH = out.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span>Págale a <b>${nm(t.to)}</b></span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  const inH = inn.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span><b>${nm(t.from)}</b> te paga</span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  const outT = out.reduce((a,t)=>a+t.amount,0), inT = inn.reduce((a,t)=>a+t.amount,0);
+  const head = out.length ? ['Tienes que yapear en total', fmt(outT)] : inn.length ? ['Te van a yapear en total', fmt(inT)] : ['Estás a mano','S/ 0.00'];
+  const sepIn = (out.length && inn.length) ? `<div class="hint" style="margin-top:14px"><b>Y a ti te yapean (total ${fmt(inT)}):</b></div>` : '';
+  const even = IDS.filter(x => x!==id && !C.transfers.some(t => (t.from===id && t.to===x) || (t.to===id && t.from===x))).map(nm);
+  const drvNote = even.length ? `<div class="hint" style="margin-top:12px">✅ Con ${even.join(' y ')} estás a mano: no hay que yapear nada.</div>` : '';
 
   const mine = C.vis.filter(e => myShare(e,id) > 0);
   const notIn = C.vis.filter(e => myShare(e,id) === 0).map(e=>e.title.split(' (')[0]);
@@ -336,20 +333,21 @@ function personView(id){
 
   return `
   <div class="hero" style="background:linear-gradient(135deg,${p.color},#0f172a 170%)"><small>Hola ${p.name} 👋</small>
-    <div class="big">${head[1]}</div><small style="font-size:15px;font-weight:700">${head[0]}</small>${outH}${inH}${(out.length||inn.length)?'<div class="hint">👆 Toca un pago para ver el detalle de por qué</div>':''}${drvNote}</div>
+    <div class="big">${head[1]}</div><small style="font-size:15px;font-weight:700">${head[0]}</small>${outH}${sepIn}${inH}${(out.length||inn.length)?'<div class="hint">👆 Toca un pago para ver el detalle de por qué</div>':''}${drvNote}</div>
   ${pendBanner()}
   <div class="stats">
     <div class="stat"><span>Tu parte del viaje</span><b>${fmt(owed)}</b></div>
     <div class="stat"><span>Lo que pagaste tú</span><b>${fmt(paid)}</b></div>
-    <div class="stat"><span>${net<0?'Total a pagar':net>0?'Te deben':'Estás a mano'}</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${fmt(Math.abs(net))}</b></div></div>
-  <p class="math">${net<=0 ? `${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que pagaste tú) = <b>${fmt(-net)}</b> total a pagar` : `${fmt(paid)} (lo que pagaste tú) − ${fmt(owed)} (tu parte) = <b>${fmt(net)}</b> te deben`}</p>
+    <div class="stat"><span>${out.length && inn.length ? 'Diferencia final' : net<0?'Total a pagar':net>0?'Te deben':'Estás a mano'}</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${fmt(Math.abs(net))}</b></div></div>
+  <p class="math">${net<=0 ? `${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que pagaste tú) = <b>${fmt(-net)}</b>${out.length && inn.length ? ' de diferencia a tu contra' : ' total a pagar'}` : `${fmt(paid)} (lo que pagaste tú) − ${fmt(owed)} (tu parte) = <b>${fmt(net)}</b>${out.length && inn.length ? ' de diferencia a tu favor' : ' te deben'}`}</p>
+  ${out.length && inn.length ? `<p class="dim" style="text-align:center;margin-top:0">Es lo mismo que lo que yapeas (${fmt(outT)}) menos lo que te yapean (${fmt(inT)}).</p>` : ''}
   ${waButtons(id)}
   <h2>Cómo se armó tu cuenta (toca cada gasto)</h2>
   <div class="card">${list}
     <div class="tr"><b>Tu parte total</b><span class="amt">${fmt(owed)}</span></div>
     ${notIn.length?`<p class="dim">No participaste en: ${notIn.join(', ')}.</p>`:''}</div>
   ${advHTML}
-  <p class="dim" style="text-align:center">Movilidad: S/ 80 a cada conductor por persona. El resto del viaje va compensado entre todos.</p>`;
+  <p class="dim" style="text-align:center">Cada pago es directo, de persona a persona. La movilidad (S/ 80 por auto) ya está dentro de lo que le debes a cada conductor.</p>`;
 }
 
 /* ---------- ADMIN ---------- */
@@ -430,48 +428,33 @@ function expLines(e,p){
     const sub = (l.detail && l.detail[p]) ? l.detail[p] : (n>1 ? `1/${n} de ${fmt(l.amount)}` : 'solo tú');
     return `<div class="ln"><div>${l.label}<span class="s">${sub}</span></div><b>${fmt(l.shares[p])}</b></div>`; }).join('');
 }
-function stmt(p){
-  const owedRows = [], paidRows = []; let A = 0, B = 0;
-  C.vis.filter(e => e.group !== 'mov').forEach(e => {
-    const s = myShare(e,p);
-    if (e.payer !== p) { if (s > 0) { owedRows.push({e,s}); A += s; } }
-    else { const rest = e.lines.reduce((a,l)=>a+(l.pending?0:l.amount),0) - s; if (rest > 0) { paidRows.push({e,rest,s}); B += rest; } }
-  });
-  return {owedRows, paidRows, A, B};
+/* Detalle de un pago de persona a persona: A (el que paga) y B (el que recibe) */
+function pairRows(a, b){   // gastos que pagó b y de los que a consumió algo
+  const rows = []; let tot = 0;
+  C.vis.forEach(e => { if (e.payer !== b) return; const s = myShare(e,a); if (s > 0) { rows.push({e,s}); tot += s; } });
+  return {rows, tot};
 }
-function movDetail(d){
-  const m = C.mov, cost = d.to==='marcelo' ? m.marceloCost : m.aldoCost, ass = d.to==='aldo' && m.assumed;
-  const det = d.to==='marcelo'
-    ? `<div class="ln"><div>Gasolina (2 cargas)<span class="s">S/ 138.00 + S/ 146.60</span></div><b>S/ 284.60</b></div><div class="ln"><div>Peajes<span class="s">4 × S/ 19.40 + 2 × S/ 6.30</span></div><b>S/ 90.20</b></div>`
-    : `<div class="ln"><div>Combustible + peajes del auto de Aldo<span class="s">${ass ? 'Aún por confirmar: se asume igual al de Marcelo' : 'Gasto real'}</span></div><b>${fmt(cost)}</b></div>`;
-  return `<h2>Por qué pagas esto</h2><div class="card">
-    <p style="font-size:14px;margin-bottom:8px">Cada persona aporta <b>S/ 80</b> para el combustible y los peajes del auto de <b>${nm(d.to)}</b>. Son 6 personas, así que ese auto junta ${fmt(m.pool)}.</p>
-    <h3>Gasto real del auto</h3><div class="lines" style="padding:0">${det}<div class="ln"><b>Total gastado</b><b>${fmt(cost)}</b></div></div>
-    <p class="dim">Entre 6 saldría a ${fmt(Math.round(cost/6))} por persona. Se cobra S/ 80 fijos y lo que sobra (${fmt(m.pool-cost)}) se lo queda ${nm(d.to)} por manejar. Marcelo y Aldo no se pagan entre sí.</p></div>`;
+function pairItems(rows, who){
+  return rows.map(r => `<details data-k="d-${who}-${r.e.id}"><summary><span class="ic">${r.e.icon}</span><span class="t"><b>${r.e.title}</b><span>${r.e.day}</span></span><span class="a">${fmt(r.s)}</span><span class="ch">▶</span></summary><div class="lines">${expLines(r.e,who)}${r.e.group==='mov'&&r.e.note?`<div class="note">${r.e.note}</div>`:''}</div></details>`).join('');
 }
-function restDetail(d){
-  const s = stmt(d.from), byPayer = {};
-  s.owedRows.forEach(r => { (byPayer[r.e.payer] = byPayer[r.e.payer] || []).push(r); });
-  const owedH = Object.keys(byPayer).map(q => { const rows = byPayer[q], sub = rows.reduce((a,r)=>a+r.s,0);
-    const items = rows.map(r => `<details data-k="d-${q}-${r.e.id}"><summary><span class="ic">${r.e.icon}</span><span class="t"><b>${r.e.title}</b><span>${r.e.day}</span></span><span class="a">${fmt(r.s)}</span><span class="ch">▶</span></summary><div class="lines">${expLines(r.e,d.from)}</div></details>`).join('');
-    return `<h3 style="margin:12px 0 2px">Lo pagó ${nm(q)} · subtotal ${fmt(sub)}</h3>${items}`; }).join('');
-  const paidH = s.paidRows.map(r => `<div class="tr"><span style="font-size:20px">${r.e.icon}</span><span>${r.e.title}<br><span class="dim">pagó ${nm(d.from)} ${fmt(r.e.total)} · su parte ${fmt(r.s)}</span></span><span class="amt">${fmt(r.rest)}</span></div>`).join('');
-  const others = C.transfers.filter(x => x.group!=='mov' && x.from===d.from);
-  const split = others.length > 1 ? `<p class="dim" style="text-align:center">Este total se reparte así: ${others.map(x=>nm(x.to)+' '+fmt(x.amount)).join(' · ')}.</p>` : '';
-  return `<h2>1 · Lo que consumió ${nm(d.from)} y pagaron otros</h2><div class="card">${owedH || '<p class="dim">Nada.</p>'}
-      <div class="tr"><b>Total por lo que otros pagaron</b><span class="amt">${fmt(s.A)}</span></div></div>
-    <h2>2 · Lo que pagó ${nm(d.from)} y consumieron otros</h2><div class="card">${paidH || '<p class="dim">No pagó ningún gasto del resto del viaje.</p>'}
-      <div class="tr"><b>Total que le deben por lo que pagó</b><span class="amt">− ${fmt(s.B)}</span></div></div>
-    <h2>3 · Resultado</h2><div class="card"><p class="math">${fmt(s.A)} − ${fmt(s.B)} = <b>${fmt(s.A - s.B)}</b></p>${split}
-      <p class="dim" style="text-align:center">Todo se junta y se compensa entre todos: en vez de pagarle a cada uno por separado, ${nm(d.from)} paga una sola vez a <b>${nm(d.to)}</b>, a quien más se le debe.</p></div>`;
+function pairDetail(d){
+  const A = pairRows(d.from, d.to), B = pairRows(d.to, d.from);
+  const bTxt = B.rows.length
+    ? `<div class="card">${pairItems(B.rows, d.to)}<div class="tr"><b>Total que ${nm(d.to)} te debe a ti</b><span class="amt">− ${fmt(B.tot)}</span></div></div>`
+    : `<div class="card"><p class="dim" style="margin:0">${nm(d.from)} no pagó nada de lo que consumió ${nm(d.to)}. No hay nada que descontar.</p></div>`;
+  return `<h2>1 · Lo que consumió ${nm(d.from)} y pagó ${nm(d.to)}</h2><div class="card">${pairItems(A.rows, d.from)}
+      <div class="tr"><b>Total que ${nm(d.from)} le debe a ${nm(d.to)}</b><span class="amt">${fmt(A.tot)}</span></div></div>
+    <h2>2 · Lo que consumió ${nm(d.to)} y pagó ${nm(d.from)} (se descuenta)</h2>${bTxt.replace('Total que '+nm(d.to)+' te debe a ti','Total que '+nm(d.to)+' le debe a '+nm(d.from))}
+    <h2>3 · Resultado</h2><div class="card"><p class="math">${fmt(A.tot)} − ${fmt(B.tot)} = <b>${fmt(A.tot - B.tot)}</b></p>
+      <p class="dim" style="text-align:center">Es lo que ${nm(d.from)} le yapea directamente a ${nm(d.to)}. No pasa por nadie más.</p></div>`;
 }
 function payView(d){
-  const t = C.transfers.find(x => x.from===d.from && x.to===d.to && x.group===d.group);
+  const t = C.transfers.find(x => x.from===d.from && x.to===d.to);
   const back = `<button class="btn cp back" onclick="show('${d.viewer}')">← Volver</button>`;
   if (!t) return back + '<div class="card">Este pago ya no existe con los datos actuales.</div>';
-  const hero = `<div class="hero" style="background:linear-gradient(135deg,${P[d.from].color},${P[d.to].color})"><small>${d.group==='mov' ? 'Movilidad (combustible + peajes)' : 'Resto del viaje'}</small>
+  const hero = `<div class="hero" style="background:linear-gradient(135deg,${P[d.from].color},${P[d.to].color})"><small>Cuentas del viaje a Paracas</small>
     <div class="big" style="font-size:30px">${nm(d.from)} → ${nm(d.to)}</div><div class="big">${fmt(t.amount)}</div><small>Pago por Plin / Yape</small></div>`;
-  return back + hero + (d.group==='mov' ? movDetail(d) : restDetail(d));
+  return back + hero + pairDetail(d);
 }
 
 function render(){
