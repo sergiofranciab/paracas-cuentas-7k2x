@@ -494,7 +494,7 @@ function pairDetail(d){
     `Ahora, entre ellos ya hubo Yapes por este viaje (te adjunto la captura de mi Yape; cuenta solo los del viaje, desde el 4 de diciembre).\n` +
     `Calcula cuánto falta con esta cuenta: S/ ${fm(tot)} - (lo que ${nm(d.from)} ya le yapeó a ${nm(d.to)}) + (lo que ${nm(d.to)} ya le yapeó a ${nm(d.from)}).\n` +
     `Si el resultado da negativo, significa que ${nm(d.to)} le debe devolver ese monto a ${nm(d.from)}. Dame el número final y explícamelo simple, Yape por Yape.`;
-  const calcH = `<details class="blk" data-k="blk-calc-${d.from}-${d.to}"><summary>🧮 ¿Ya yapeaste algo? Calcula cuánto falta<span class="ch">▶</span></summary><div class="in2">
+  const calcH = `<details class="blk" data-k="blk-calc-${d.from}-${d.to}"><summary>🧮 ¿Ya pagaste algo? Calcula cuánto falta<span class="ch">▶</span></summary><div class="in2">
       <p style="font-size:14px;margin:0 0 10px">Si ya se yapearon algo por el viaje, anótalo aquí y la página calcula cuánto falta en realidad. Si fueron varios yapes, escríbelos todos en la misma casilla separados por <b>+</b> o por un espacio, y la página los suma. Es solo para ti, no se guarda.</p>
       <div style="font-size:13.5px">${lblA}</div><div class="inp"><span>S/</span><input id="calcA" type="text" inputmode="text" placeholder="Ej: 59 + 30 + 87.95" oninput="calcRun()"></div><div id="calcASum" class="dim" style="margin:4px 0 0"></div>
       <div style="font-size:13.5px;margin-top:10px">${lblB}</div><div class="inp"><span>S/</span><input id="calcB" type="text" inputmode="text" placeholder="Ej: 3.33" oninput="calcRun()"></div><div id="calcBSum" class="dim" style="margin:4px 0 0"></div>
