@@ -200,9 +200,9 @@ function waPerson(p){
     if (e.group !== 'mov' && (parts.length > 1 || e.lines.length > 1)) o.push('   _' + parts.join(' · ') + '_');
   });
   o.push('━━━━━━━━━━', `*Tu parte total:* S/ ${fm(C.owed[p])}`);
-  if (C.paid[p]) o.push(`*Ya adelantaste:* S/ ${fm(C.paid[p])} _(${C.vis.filter(e=>e.payer===p).map(e=>e.title.split(' (')[0].toLowerCase()).join(', ')})_`);
+  if (C.paid[p]) o.push(`*Lo que pagaste tú:* S/ ${fm(C.paid[p])} _(${C.vis.filter(e=>e.payer===p).map(e=>e.title.split(' (')[0].toLowerCase()).join(', ')})_`);
   const n = C.net[p];
-  o.push(n<0 ? `*Saldo:* debes S/ ${fm(-n)}` : n>0 ? `*Saldo:* te deben S/ ${fm(n)}` : '*Saldo:* estás a mano ✅', '');
+  o.push(n<0 ? `*Total a pagar:* S/ ${fm(-n)}` : n>0 ? `*Te deben:* S/ ${fm(n)}` : '*Estás a mano* ✅', '');
   C.transfers.forEach(t => {
     if (t.from===p) o.push(`💸 *Págale S/ ${fm(t.amount)} a ${nm(t.to)}*`);
     if (t.to===p) o.push(`✅ ${nm(t.from)} te paga S/ ${fm(t.amount)}`);
@@ -216,7 +216,7 @@ function waGeneral(){
   C.transfers.forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
   o.push('', '*Balance de cada uno (todo incluido):*');
   IDS.forEach(p => { const n = C.net[p];
-    o.push(`• ${nm(p)}: parte ${fm(C.owed[p])} − adelantó ${fm(C.paid[p])} = *${n<0 ? 'debe '+fm(-n) : n>0 ? 'le deben '+fm(n) : 'a mano'}*`); });
+    o.push(`• ${nm(p)}: parte ${fm(C.owed[p])} − pagó ${fm(C.paid[p])} =*${n<0 ? 'debe '+fm(-n) : n>0 ? 'le deben '+fm(n) : 'a mano'}*`); });
   o.push('', '*Quién pagó qué:*');
   C.vis.forEach(e => o.push(`• ${e.icon} ${e.title}: ${fm(e.total)} _(pagó ${nm(e.payer)})_`));
   if (C.mov.assumed) o.push('', '_El gasto real del auto de Aldo se asume igual al de Marcelo hasta confirmar._');
@@ -236,6 +236,7 @@ function whoShared(l){
   return ids.map(i => nm(i)+' '+fmt(l.shares[i])).join(' · ');
 }
 function waButtons(key){
+  if (FINAL) return '';
   return `<div class="btns">
     <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa(key))}">📲 Enviar por WhatsApp</a>
     <button class="btn cp" onclick="copyWA('${key}',this)">📋 Copiar mensaje</button></div>`;
@@ -255,7 +256,7 @@ function copyWA(key,btn){
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fb); else fb();
 }
 const transfersHTML = list => list.map(t => `<div class="tr">${av(t.from)}<b>${nm(t.from)}</b><span class="arrow">→</span>${av(t.to)}<b>${nm(t.to)}</b><span class="amt">${fmt(t.amount)}</span></div>`).join('');
-const pendBanner = () => C.pendingAmt > 0 ? `<div class="note red">⏳ Cuentas provisionales: faltan asignar ${fmt(C.pendingAmt)} (${C.pendingCnt} ítems). Los saldos pueden cambiar.</div>` : '';
+const pendBanner = () => C.pendingAmt > 0 ? `<div class="note red">⏳ Cuentas provisionales: faltan asignar ${fmt(C.pendingAmt)} (${C.pendingCnt} ítems). Los montos pueden cambiar.</div>` : '';
 
 let cur = 'general', detail = null;
 function tabs(){
@@ -263,6 +264,7 @@ function tabs(){
   let h = items.map(([id,n,col]) => `<button class="${id===cur?'on':''}" onclick="show('${id}')"><i style="background:${col}"></i>${n}</button>`).join('');
   if (!FINAL) h = `<button class="adm ${cur==='admin'?'on':''}" onclick="show('admin')">🛠 Asignar${C.pendingCnt?` <span class="badge">${C.pendingCnt}</span>`:''}</button>` + h;
   $('#tabs').innerHTML = h;
+  document.querySelector('nav').style.display = (FINAL && cur === 'home' && !detail) ? 'none' : '';
 }
 
 function movCard(){
@@ -293,8 +295,8 @@ function generalView(){
   <h2>2 · Movilidad (combustible + peajes)</h2>
   ${movCard()}
   <h2>Balance de cada uno (todo incluido)</h2>
-  <div class="card"><table><tr><th>Persona</th><th>Su parte</th><th>Adelantó</th><th>Saldo</th></tr>${bal}</table>
-  <p class="dim">Saldo = lo que adelantó − su parte. En rojo debe; en verde le deben. Los S/ 480 de cada auto cuentan como adelanto de su conductor.</p></div>
+  <div class="card"><table><tr><th>Persona</th><th>Su parte</th><th>Pagó</th><th>Resultado</th></tr>${bal}</table>
+  <p class="dim">Resultado = lo que pagó − su parte. En rojo debe pagar; en verde le deben. Los S/ 480 de cada auto cuentan como pagados por su conductor.</p></div>
   <h2>Todos los gastos (toca para ver el reparto)</h2>
   <div class="card">${exps}</div>`;
 }
@@ -323,9 +325,9 @@ function personView(id){
   }).join('');
 
   const adv = C.vis.filter(e=>e.payer===id);
-  const advHTML = adv.length ? `<h2>Lo que adelantaste de tu bolsillo</h2><div class="card">` +
+  const advHTML = adv.length ? `<h2>Lo que pagaste tú de tu bolsillo</h2><div class="card">` +
     adv.map(e=>`<div class="tr"><span style="font-size:20px">${e.icon}</span><span>${e.title}<br><span class="dim">de esto, tu parte es ${fmt(myShare(e,id))}</span></span><span class="amt">${fmt(e.total)}</span></div>`).join('') +
-    `<div class="tr"><b>Total adelantado</b><span class="amt">${fmt(paid)}</span></div></div>` : '';
+    `<div class="tr"><b>Total que pagaste tú</b><span class="amt">${fmt(paid)}</span></div></div>` : '';
 
   return `
   <div class="hero" style="background:linear-gradient(135deg,${p.color},#0f172a 170%)"><small>Hola ${p.name} 👋</small>
@@ -333,9 +335,9 @@ function personView(id){
   ${pendBanner()}
   <div class="stats">
     <div class="stat"><span>Tu parte del viaje</span><b>${fmt(owed)}</b></div>
-    <div class="stat"><span>Adelantaste</span><b>${fmt(paid)}</b></div>
-    <div class="stat"><span>Saldo</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${net<0?'−':'+'}${fmt(Math.abs(net))}</b></div></div>
-  <p class="math">${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que adelantaste) = <b>${fmt(-net)}</b></p>
+    <div class="stat"><span>Lo que pagaste tú</span><b>${fmt(paid)}</b></div>
+    <div class="stat"><span>${net<0?'Total a pagar':net>0?'Te deben':'Estás a mano'}</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${fmt(Math.abs(net))}</b></div></div>
+  <p class="math">${net<=0 ? `${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que pagaste tú) = <b>${fmt(-net)}</b> total a pagar` : `${fmt(paid)} (lo que pagaste tú) − ${fmt(owed)} (tu parte) = <b>${fmt(net)}</b> te deben`}</p>
   ${waButtons(id)}
   <h2>Cómo se armó tu cuenta (toca cada gasto)</h2>
   <div class="card">${list}
@@ -414,7 +416,7 @@ function adminView(){
 function homeView(){
   return `<div class="hero" style="background:linear-gradient(135deg,#0f172a,#1d4ed8 160%)"><small>Cuentas del viaje a Paracas</small><div class="big" style="font-size:32px">¿Quién eres?</div><small>Toca tu nombre para ver cuánto te toca y por qué</small></div>
   <div class="pick">${D.people.map(p=>`<button class="pk" onclick="show('${p.id}')"><span class="av" style="background:${p.color};width:44px;height:44px;font-size:20px">${p.name[0]}</span><b>${p.name}</b></button>`).join('')}</div>
-  <div class="btns"><button class="btn cp" onclick="show('general')">📊 Ver el resumen de todos</button></div>`;
+  `;
 }
 function openPay(from,to,group,viewer){ location.hash = ['pay',from,to,group,viewer].join('-'); }
 function expLines(e,p){
@@ -452,7 +454,7 @@ function restDetail(d){
   const others = C.transfers.filter(x => x.from===d.from);
   const split = others.length > 1 ? `<p class="dim" style="text-align:center">Ese total lo yapeas en ${others.length} pagos: ${others.map(x=>nm(x.to)+' '+fmt(x.amount)).join(' · ')}.</p>` : '';
   const cover = C.transfers.filter(x => x.to===d.to);
-  const why = `<h2>4 · ¿Por qué a ${nm(d.to)}?</h2><div class="card"><p style="font-size:14px;margin:0 0 8px">A <b>${nm(d.to)}</b> se le debe <b>${fmt(C.net[d.to])}</b> en total (lo que adelantó menos su parte). Ese monto lo cubren entre todos así:</p>
+  const why = `<h2>4 · ¿Por qué a ${nm(d.to)}?</h2><div class="card"><p style="font-size:14px;margin:0 0 8px">A <b>${nm(d.to)}</b> se le debe <b>${fmt(C.net[d.to])}</b> en total (lo que pagó menos su parte). Ese monto lo cubren entre todos así:</p>
       ${cover.map(x=>`<div class="tr">${av(x.from)}<b>${nm(x.from)}</b><span class="arrow">→</span><span class="amt">${fmt(x.amount)}</span></div>`).join('')}
       <p class="dim">Se empareja a cada deudor con el acreedor de monto más parecido; así se hacen la menor cantidad de yapeos.</p></div>`;
   return `<h2>1 · Lo que consumió ${nm(d.from)} y pagaron otros</h2><div class="card">${owedH || '<p class="dim">Nada.</p>'}
