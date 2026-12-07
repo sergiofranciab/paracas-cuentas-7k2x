@@ -332,9 +332,9 @@ function personView(id){
   }).join('');
 
   const adv = C.vis.filter(e=>e.payer===id);
-  const advHTML = adv.length ? `<h2>Lo que pagaste tú de tu bolsillo</h2><div class="card">` +
+  const advHTML = adv.length ? `<details class="blk" data-k="blk-pago-${id}"><summary>💸 Lo que pagaste tú de tu bolsillo<span class="ch">▶</span></summary><div class="in2"><div class="card">` +
     adv.map(e=>`<div class="tr"><span style="font-size:20px">${e.icon}</span><span>${e.title}<br><span class="dim">de esto, tu parte es ${fmt(myShare(e,id))}</span></span><span class="amt">${fmt(e.total)}</span></div>`).join('') +
-    `<div class="tr"><b>Total que pagaste tú</b><span class="amt">${fmt(paid)}</span></div></div>` : '';
+    `<div class="tr"><b>Total que pagaste tú</b><span class="amt">${fmt(paid)}</span></div></div></div></details>` : '';
 
   return `
   <div class="hero" style="background:linear-gradient(135deg,${p.color},#0f172a 170%)"><small>Hola ${p.name} 👋</small>
@@ -347,10 +347,9 @@ function personView(id){
   <p class="math">${net<=0 ? `${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que pagaste tú) = <b>${fmt(-net)}</b>${out.length && inn.length ? ' de diferencia a tu contra' : ' total a pagar'}` : `${fmt(paid)} (lo que pagaste tú) − ${fmt(owed)} (tu parte) = <b>${fmt(net)}</b>${out.length && inn.length ? ' de diferencia a tu favor' : ' te deben'}`}</p>
   ${out.length && inn.length ? `<p class="dim" style="text-align:center;margin-top:0">Es lo mismo que lo que yapeas (${fmt(outT)}) menos lo que te yapean (${fmt(inT)}).</p>` : ''}
   ${waButtons(id)}
-  <h2>Cómo se armó tu cuenta (toca cada gasto)</h2>
-  <div class="card">${list}
+  <details class="blk" data-k="blk-cuenta-${id}"><summary>🧾 Cómo se armó tu cuenta<span class="ch">▶</span></summary><div class="in2"><div class="card">${list}
     <div class="tr"><b>Tu parte total</b><span class="amt">${fmt(owed)}</span></div>
-    ${notIn.length?`<p class="dim">No participaste en: ${notIn.join(', ')}.</p>`:''}</div>
+    ${notIn.length?`<p class="dim">No participaste en: ${notIn.join(', ')}.</p>`:''}</div></div></details>
   ${advHTML}
   <p class="dim" style="text-align:center">Cada pago es directo, de persona a persona. La movilidad (S/ 80 por auto) ya está dentro de lo que le debes a cada conductor.</p>`;
 }
