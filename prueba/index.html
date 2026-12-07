@@ -100,6 +100,12 @@ td b.neg{color:var(--bad)} td b.pos{color:var(--ok)}
 .pk{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:17px;font-family:inherit;cursor:pointer;color:var(--ink)}
 .pk:active{transform:scale(.97)}
 .btn.back{display:inline-block;flex:0 0 auto;margin:0 0 10px;padding:9px 14px;font-size:13.5px}
+.hero .pay.out{background:rgba(251,113,133,.30);border-left:5px solid #fb7185}
+.hero .pay.in{background:rgba(52,211,153,.30);border-left:5px solid #34d399}
+.inlbl{font-size:17px;font-weight:800;margin:18px 0 0;color:#a7f3d0}
+.stat.tp{cursor:pointer}
+.stat.tp:active{transform:scale(.97)}
+.stat .tap{display:block;font-size:10.5px;color:#4f46e5;margin-top:3px;font-weight:700}
 details.blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
 details.blk:last-child{border:1.5px solid var(--line)}
 details.blk > summary{padding:16px 14px;font-weight:800;font-size:15.5px;justify-content:space-between}
@@ -311,11 +317,11 @@ function generalView(){
 function personView(id){
   const p = P[id], owed = C.owed[id], paid = C.paid[id], net = C.net[id];
   const out = C.transfers.filter(t=>t.from===id), inn = C.transfers.filter(t=>t.to===id);
-  const outH = out.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span>Págale a <b>${nm(t.to)}</b></span><b>${fmt(t.amount)} ›</b></div>`).join('');
-  const inH = inn.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span><b>${nm(t.from)}</b> te paga</span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  const outH = out.map(t=>`<div class="pay clk out" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span>Págale a <b>${nm(t.to)}</b></span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  const inH = inn.map(t=>`<div class="pay clk in" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span><b>${nm(t.from)}</b> te paga</span><b>${fmt(t.amount)} ›</b></div>`).join('');
   const outT = out.reduce((a,t)=>a+t.amount,0), inT = inn.reduce((a,t)=>a+t.amount,0);
   const head = out.length ? ['Tienes que yapear en total', fmt(outT)] : inn.length ? ['Te van a yapear en total', fmt(inT)] : ['Estás a mano','S/ 0.00'];
-  const sepIn = (out.length && inn.length) ? `<div class="hint" style="margin-top:14px"><b>Y a ti te yapean (total ${fmt(inT)}):</b></div>` : '';
+  const sepIn = (out.length && inn.length) ? `<div class="inlbl">Y a ti te tienen que yapear:</div>` : '';
   const even = IDS.filter(x => x!==id && !C.transfers.some(t => (t.from===id && t.to===x) || (t.to===id && t.from===x))).map(nm);
   const drvNote = even.length ? `<div class="hint" style="margin-top:12px">✅ Con ${even.join(' y ')} estás a mano: no hay que yapear nada.</div>` : '';
 
@@ -338,11 +344,11 @@ function personView(id){
 
   return `
   <div class="hero" style="background:linear-gradient(135deg,${p.color},#0f172a 170%)"><small>Hola ${p.name} 👋</small>
-    <div class="big">${head[1]}</div><small style="font-size:15px;font-weight:700">${head[0]}</small>${outH}${sepIn}${inH}${(out.length||inn.length)?'<div class="hint">👆 Toca un pago para ver el detalle y calcular si ya pagaste algo</div>':''}${drvNote}</div>
+    <div class="big">${head[1]}</div><small style="font-size:17px;font-weight:800">${head[0]}</small>${outH}${sepIn}${inH}${(out.length||inn.length)?'<div class="hint">👆 Toca un pago para ver el detalle y calcular si ya pagaste algo</div>':''}${drvNote}</div>
   ${pendBanner()}
   <div class="stats">
-    <div class="stat"><span>Tu parte del viaje</span><b>${fmt(owed)}</b></div>
-    <div class="stat"><span>Lo que pagaste tú</span><b>${fmt(paid)}</b></div>
+    <div class="stat tp" onclick="openBlk('blk-cuenta-${id}')"><span>Tu parte del viaje</span><b>${fmt(owed)}</b><small class="tap">ver detalle ›</small></div>
+    <div class="stat ${adv.length ? 'tp' : ''}" ${adv.length ? `onclick="openBlk('blk-pago-${id}')"` : ''}><span>Lo que pagaste tú</span><b>${fmt(paid)}</b>${adv.length ? '<small class="tap">ver detalle ›</small>' : ''}</div>
     <div class="stat"><span>${out.length && inn.length ? 'Diferencia final' : net<0?'Total a pagar':net>0?'Te deben':'Estás a mano'}</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${fmt(Math.abs(net))}</b></div></div>
   <p class="math">${net<=0 ? `${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que pagaste tú) = <b>${fmt(-net)}</b>${out.length && inn.length ? ' de diferencia a tu contra' : ' total a pagar'}` : `${fmt(paid)} (lo que pagaste tú) − ${fmt(owed)} (tu parte) = <b>${fmt(net)}</b>${out.length && inn.length ? ' de diferencia a tu favor' : ' te deben'}`}</p>
   ${out.length && inn.length ? `<p class="dim" style="text-align:center;margin-top:0">Es lo mismo que lo que yapeas (${fmt(outT)}) menos lo que te yapean (${fmt(inT)}).</p>` : ''}
@@ -449,6 +455,11 @@ function calcSum(id){
   const lab = document.getElementById(id + 'Sum');
   if (lab) lab.innerHTML = vals.length > 1 ? `Suma de ${vals.length} yapes: <b>${fmt(sum)}</b>` : '';
   return sum;
+}
+function openBlk(key){
+  const d = document.querySelector(`details[data-k="${key}"]`); if (!d) return;
+  d.open = true;
+  setTimeout(() => d.scrollIntoView({behavior:'smooth', block:'start'}), 60);
 }
 function calcRun(){
   const el = document.getElementById('calcRes'); if (!el) return;
