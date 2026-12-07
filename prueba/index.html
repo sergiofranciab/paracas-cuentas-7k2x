@@ -437,11 +437,19 @@ function pairRows(a, b){   // gastos que pagó b y de los que a consumió algo
 function pairItems(rows, who){
   return rows.map(r => `<details data-k="d-${who}-${r.e.id}"><summary><span class="ic">${r.e.icon}</span><span class="t"><b>${r.e.title}</b><span>${r.e.day}</span></span><span class="a">${fmt(r.s)}</span><span class="ch">▶</span></summary><div class="lines">${expLines(r.e,who)}${r.e.group==='mov'&&r.e.note?`<div class="note">${r.e.note}</div>`:''}</div></details>`).join('');
 }
+/* Suma varios montos escritos en una sola casilla: "59 + 30 + 87.95", "59 30 87,95" o "59; 30; 87.95" */
+function calcSum(id){
+  const toks = String(document.getElementById(id).value).split(/[\s+;]+/).map(x => x.replace(/^,+|,+$/g, '').replace(',', '.')).filter(Boolean);
+  const vals = toks.map(parseFloat).filter(x => isFinite(x) && x > 0).map(x => Math.round(x*100));
+  const sum = vals.reduce((a,x) => a + x, 0);
+  const lab = document.getElementById(id + 'Sum');
+  if (lab) lab.innerHTML = vals.length > 1 ? `Suma de ${vals.length} yapes: <b>${fmt(sum)}</b>` : '';
+  return sum;
+}
 function calcRun(){
   const el = document.getElementById('calcRes'); if (!el) return;
   const total = +el.dataset.total, f = el.dataset.from, t = el.dataset.to, v = el.dataset.viewer;
-  const g = id => { const x = parseFloat(String(document.getElementById(id).value).replace(',', '.')); return isFinite(x) && x > 0 ? Math.round(x*100) : 0; };
-  const a = g('calcA'), b = g('calcB'), r = total - a + b;
+  const a = calcSum('calcA'), b = calcSum('calcB'), r = total - a + b;
   const me = v === f, rcv = v === t;
   let msg, cls = '';
   if (!a && !b) { el.className = 'note'; el.innerHTML = 'Escribe arriba lo que ya se yapearon y aquí te sale cuánto falta.'; return; }
@@ -472,12 +480,11 @@ function pairDetail(d){
     `Calcula cuánto falta con esta cuenta: S/ ${fm(tot)} - (lo que ${nm(d.from)} ya le yapeó a ${nm(d.to)}) + (lo que ${nm(d.to)} ya le yapeó a ${nm(d.from)}).\n` +
     `Si el resultado da negativo, significa que ${nm(d.to)} le debe devolver ese monto a ${nm(d.from)}. Dame el número final y explícamelo simple, Yape por Yape.`;
   const calcH = `<h2>🧮 ¿Ya hubo yapes entre ustedes?</h2><div class="card">
-      <p style="font-size:14px;margin:0 0 10px">Si ya se yapearon algo por el viaje, anótalo aquí y la página calcula cuánto falta en realidad. Es solo para ti, no se guarda.</p>
-      <div style="font-size:13.5px">${lblA}</div><div class="inp"><span>S/</span><input id="calcA" type="text" inputmode="decimal" placeholder="0.00" oninput="calcRun()"></div>
-      <div style="font-size:13.5px;margin-top:10px">${lblB}</div><div class="inp"><span>S/</span><input id="calcB" type="text" inputmode="decimal" placeholder="0.00" oninput="calcRun()"></div>
+      <p style="font-size:14px;margin:0 0 10px">Si ya se yapearon algo por el viaje, anótalo aquí y la página calcula cuánto falta en realidad. Si fueron varios yapes, escríbelos todos en la misma casilla separados por <b>+</b> o por un espacio, y la página los suma. Es solo para ti, no se guarda.</p>
+      <div style="font-size:13.5px">${lblA}</div><div class="inp"><span>S/</span><input id="calcA" type="text" inputmode="text" placeholder="Ej: 59 + 30 + 87.95" oninput="calcRun()"></div><div id="calcASum" class="dim" style="margin:4px 0 0"></div>
+      <div style="font-size:13.5px;margin-top:10px">${lblB}</div><div class="inp"><span>S/</span><input id="calcB" type="text" inputmode="text" placeholder="Ej: 3.33" oninput="calcRun()"></div><div id="calcBSum" class="dim" style="margin:4px 0 0"></div>
       <div id="calcRes" class="note" style="margin-top:12px" data-total="${tot}" data-from="${d.from}" data-to="${d.to}" data-viewer="${d.viewer}">Escribe arriba lo que ya se yapearon y aquí te sale cuánto falta.</div>
-      <div class="btns" style="margin:12px 0 0"><button class="btn cp" onclick="copyQ(this)">📋 Copiar pregunta para ChatGPT</button></div>
-      <p class="dim">¿Prefieres que te lo calcule una IA? Copia la pregunta, pégala en tu ChatGPT junto con la captura de tu Yape.</p></div>`;
+      </div>`;
   const bTxt = B.rows.length
     ? `<div class="card">${pairItems(B.rows, d.to)}<div class="tr"><b>Total que ${nm(d.to)} te debe a ti</b><span class="amt">− ${fmt(B.tot)}</span></div></div>`
     : `<div class="card"><p class="dim" style="margin:0">${nm(d.from)} no pagó nada de lo que consumió ${nm(d.to)}. No hay nada que descontar.</p></div>`;
