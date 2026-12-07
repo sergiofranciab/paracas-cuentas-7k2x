@@ -52,7 +52,7 @@ summary .t b{font-size:14.5px;display:block}
 summary .t span{font-size:12px;color:var(--mut)}
 summary .a{font-weight:800;font-size:15px;white-space:nowrap}
 summary .ch{color:var(--mut);font-size:11px;transition:transform .15s}
-details[open] summary .ch{transform:rotate(90deg)}
+details[open] > summary .ch{transform:rotate(90deg)}
 .lines{padding:0 0 12px 40px;font-size:13px}
 .ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line)}
 .ln:first-child{border:0}
@@ -100,6 +100,11 @@ td b.neg{color:var(--bad)} td b.pos{color:var(--ok)}
 .pk{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:17px;font-family:inherit;cursor:pointer;color:var(--ink)}
 .pk:active{transform:scale(.97)}
 .btn.back{display:inline-block;flex:0 0 auto;margin:0 0 10px;padding:9px 14px;font-size:13.5px}
+details.blk{background:#fff;border:1.5px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+details.blk:last-child{border:1.5px solid var(--line)}
+details.blk > summary{padding:16px 14px;font-weight:800;font-size:15.5px;justify-content:space-between}
+details.blk[open] > summary{border-bottom:1px solid var(--line);background:#f8fafc}
+details.blk > .in2{padding:12px 12px 4px}
 </style>
 </head>
 <body>
@@ -479,20 +484,21 @@ function pairDetail(d){
     `Ahora, entre ellos ya hubo Yapes por este viaje (te adjunto la captura de mi Yape; cuenta solo los del viaje, desde el 4 de diciembre).\n` +
     `Calcula cuánto falta con esta cuenta: S/ ${fm(tot)} - (lo que ${nm(d.from)} ya le yapeó a ${nm(d.to)}) + (lo que ${nm(d.to)} ya le yapeó a ${nm(d.from)}).\n` +
     `Si el resultado da negativo, significa que ${nm(d.to)} le debe devolver ese monto a ${nm(d.from)}. Dame el número final y explícamelo simple, Yape por Yape.`;
-  const calcH = `<h2>🧮 ¿Ya hubo yapes entre ustedes?</h2><div class="card">
+  const calcH = `<details class="blk" data-k="blk-calc-${d.from}-${d.to}"><summary>🧮 ¿Ya yapeaste algo? Calcula cuánto falta<span class="ch">▶</span></summary><div class="in2">
       <p style="font-size:14px;margin:0 0 10px">Si ya se yapearon algo por el viaje, anótalo aquí y la página calcula cuánto falta en realidad. Si fueron varios yapes, escríbelos todos en la misma casilla separados por <b>+</b> o por un espacio, y la página los suma. Es solo para ti, no se guarda.</p>
       <div style="font-size:13.5px">${lblA}</div><div class="inp"><span>S/</span><input id="calcA" type="text" inputmode="text" placeholder="Ej: 59 + 30 + 87.95" oninput="calcRun()"></div><div id="calcASum" class="dim" style="margin:4px 0 0"></div>
       <div style="font-size:13.5px;margin-top:10px">${lblB}</div><div class="inp"><span>S/</span><input id="calcB" type="text" inputmode="text" placeholder="Ej: 3.33" oninput="calcRun()"></div><div id="calcBSum" class="dim" style="margin:4px 0 0"></div>
       <div id="calcRes" class="note" style="margin-top:12px" data-total="${tot}" data-from="${d.from}" data-to="${d.to}" data-viewer="${d.viewer}">Escribe arriba lo que ya se yapearon y aquí te sale cuánto falta.</div>
-      </div>`;
+      </div></details>`;
   const bTxt = B.rows.length
     ? `<div class="card">${pairItems(B.rows, d.to)}<div class="tr"><b>Total que ${nm(d.to)} te debe a ti</b><span class="amt">− ${fmt(B.tot)}</span></div></div>`
     : `<div class="card"><p class="dim" style="margin:0">${nm(d.from)} no pagó nada de lo que consumió ${nm(d.to)}. No hay nada que descontar.</p></div>`;
-  return `<h2>1 · Lo que consumió ${nm(d.from)} y pagó ${nm(d.to)}</h2><div class="card">${pairItems(A.rows, d.from)}
+  return calcH + `<details class="blk" data-k="blk-det-${d.from}-${d.to}"><summary>📄 Ver por qué es este monto<span class="ch">▶</span></summary><div class="in2">
+    <h2 style="margin-top:4px">1 · Lo que consumió ${nm(d.from)} y pagó ${nm(d.to)}</h2><div class="card">${pairItems(A.rows, d.from)}
       <div class="tr"><b>Total que ${nm(d.from)} le debe a ${nm(d.to)}</b><span class="amt">${fmt(A.tot)}</span></div></div>
     <h2>2 · Lo que consumió ${nm(d.to)} y pagó ${nm(d.from)} (se descuenta)</h2>${bTxt.replace('Total que '+nm(d.to)+' te debe a ti','Total que '+nm(d.to)+' le debe a '+nm(d.from))}
     <h2>3 · Resultado</h2><div class="card"><p class="math">${fmt(A.tot)} − ${fmt(B.tot)} = <b>${fmt(A.tot - B.tot)}</b></p>
-      <p class="dim" style="text-align:center">Es lo que ${nm(d.from)} le yapea directamente a ${nm(d.to)}. No pasa por nadie más.</p></div>${calcH}`;
+      <p class="dim" style="text-align:center">Es lo que ${nm(d.from)} le yapea directamente a ${nm(d.to)}. No pasa por nadie más.</p></div></div></details>`;
 }
 function payView(d){
   const t = C.transfers.find(x => x.from===d.from && x.to===d.to);
