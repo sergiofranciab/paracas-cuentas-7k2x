@@ -453,7 +453,7 @@ function calcSum(id){
   const vals = toks.map(parseFloat).filter(x => isFinite(x) && x > 0).map(x => Math.round(x*100));
   const sum = vals.reduce((a,x) => a + x, 0);
   const lab = document.getElementById(id + 'Sum');
-  if (lab) lab.innerHTML = vals.length > 1 ? `Suma de ${vals.length} yapes: <b>${fmt(sum)}</b>` : '';
+  if (lab) lab.innerHTML = vals.length > 1 ? `Suma de ${vals.length} pagos: <b>${fmt(sum)}</b>` : '';
   return sum;
 }
 function openBlk(key){
@@ -467,9 +467,9 @@ function calcRun(){
   const a = calcSum('calcA'), b = calcSum('calcB'), r = total - a + b;
   const me = v === f, rcv = v === t;
   let msg, cls = '';
-  if (!a && !b) { el.className = 'note'; el.innerHTML = 'Escribe arriba lo que ya se yapearon y aquí te sale cuánto falta.'; return; }
-  if (r > 0) { cls = 'red'; msg = me ? `Te falta yapearle <b>${fmt(r)}</b> a ${nm(t)}` : rcv ? `${nm(f)} todavía te debe yapear <b>${fmt(r)}</b>` : `A ${nm(f)} le falta yapearle <b>${fmt(r)}</b> a ${nm(t)}`; }
-  else if (r === 0) { cls = 'ok'; msg = '✅ Están a mano: no falta yapear nada'; }
+  if (!a && !b) { el.className = 'note'; el.innerHTML = 'Escribe arriba lo que ya se pagaron y aquí te sale cuánto falta.'; return; }
+  if (r > 0) { cls = 'red'; msg = me ? `Te falta pagarle <b>${fmt(r)}</b> a ${nm(t)}` : rcv ? `${nm(f)} todavía te debe pagar <b>${fmt(r)}</b>` : `A ${nm(f)} le falta pagarle <b>${fmt(r)}</b> a ${nm(t)}`; }
+  else if (r === 0) { cls = 'ok'; msg = '✅ Están a mano: no falta pagar nada'; }
   else { cls = 'ok'; msg = me ? `Ya te pasaste: <b>${nm(t)}</b> te debe devolver <b>${fmt(-r)}</b>` : rcv ? `Ya te pasaste: tú le debes devolver <b>${fmt(-r)}</b> a ${nm(f)}` : `${nm(t)} le debe devolver <b>${fmt(-r)}</b> a ${nm(f)}`; }
   el.className = 'note ' + cls;
   el.innerHTML = `<div style="font-size:15px;margin-bottom:4px">${msg}</div><span class="dim">${fmt(total)} − ${fmt(a)} + ${fmt(b)} = ${fmt(r)}</span>`;
@@ -485,20 +485,20 @@ function pairDetail(d){
   const A = pairRows(d.from, d.to), B = pairRows(d.to, d.from);
   const tot = A.tot - B.tot;
   const me = d.viewer === d.from, rcv = d.viewer === d.to;
-  const lblA = me ? `Lo que <b>yo</b> ya le yapeé a ${nm(d.to)}` : rcv ? `Lo que ${nm(d.from)} ya me yapeó a <b>mí</b>` : `Lo que ${nm(d.from)} ya le yapeó a ${nm(d.to)}`;
-  const lblB = me ? `Lo que ${nm(d.to)} ya me yapeó a <b>mí</b>` : rcv ? `Lo que <b>yo</b> ya le yapeé a ${nm(d.from)}` : `Lo que ${nm(d.to)} ya le yapeó a ${nm(d.from)}`;
+  const lblA = me ? `Lo que <b>yo</b> ya le pagué a ${nm(d.to)}` : rcv ? `Lo que ${nm(d.from)} ya me pagó a <b>mí</b>` : `Lo que ${nm(d.from)} ya le pagó a ${nm(d.to)}`;
+  const lblB = me ? `Lo que ${nm(d.to)} ya me pagó a <b>mí</b>` : rcv ? `Lo que <b>yo</b> ya le pagué a ${nm(d.from)}` : `Lo que ${nm(d.to)} ya le pagó a ${nm(d.from)}`;
   window.__q = `Estoy saldando las cuentas de un viaje con amigos (todo en soles, pagos por Yape). Según la página de cuentas, ${nm(d.from)} le debe yapear S/ ${fm(tot)} a ${nm(d.to)}.\n\n` +
     `Así sale ese monto:\n- Lo que consumió ${nm(d.from)} de gastos que pagó ${nm(d.to)}: ` + (A.rows.map(r => `${r.e.title} S/ ${fm(r.s)}`).join('; ') || 'nada') + ` = S/ ${fm(A.tot)}\n` +
     `- Lo que consumió ${nm(d.to)} de gastos que pagó ${nm(d.from)} (se descuenta): ` + (B.rows.map(r => `${r.e.title} S/ ${fm(r.s)}`).join('; ') || 'nada') + ` = S/ ${fm(B.tot)}\n` +
     `- Resultado: ${fm(A.tot)} - ${fm(B.tot)} = S/ ${fm(tot)}\n\n` +
     `Ahora, entre ellos ya hubo Yapes por este viaje (te adjunto la captura de mi Yape; cuenta solo los del viaje, desde el 4 de diciembre).\n` +
-    `Calcula cuánto falta con esta cuenta: S/ ${fm(tot)} - (lo que ${nm(d.from)} ya le yapeó a ${nm(d.to)}) + (lo que ${nm(d.to)} ya le yapeó a ${nm(d.from)}).\n` +
+    `Calcula cuánto falta con esta cuenta: S/ ${fm(tot)} - (lo que ${nm(d.from)} ya le pagó a ${nm(d.to)}) + (lo que ${nm(d.to)} ya le pagó a ${nm(d.from)}).\n` +
     `Si el resultado da negativo, significa que ${nm(d.to)} le debe devolver ese monto a ${nm(d.from)}. Dame el número final y explícamelo simple, Yape por Yape.`;
   const calcH = `<details class="blk" data-k="blk-calc-${d.from}-${d.to}"><summary>🧮 ¿Ya pagaste algo? Calcula cuánto falta<span class="ch">▶</span></summary><div class="in2">
-      <p style="font-size:14px;margin:0 0 10px">Si ya se yapearon algo por el viaje, anótalo aquí y la página calcula cuánto falta en realidad. Si fueron varios yapes, escríbelos todos en la misma casilla separados por <b>+</b> o por un espacio, y la página los suma. Es solo para ti, no se guarda.</p>
+      <p style="font-size:14px;margin:0 0 10px">Si ya se pagaron algo por el viaje (por Yape, Plin o en efectivo), anótalo aquí y la página calcula cuánto falta en realidad. Si fueron varios pagos, escríbelos todos en la misma casilla separados por <b>+</b> o por un espacio, y la página los suma. Es solo para ti, no se guarda.</p>
       <div style="font-size:13.5px">${lblA}</div><div class="inp"><span>S/</span><input id="calcA" type="text" inputmode="text" placeholder="Ej: 59 + 30 + 87.95" oninput="calcRun()"></div><div id="calcASum" class="dim" style="margin:4px 0 0"></div>
       <div style="font-size:13.5px;margin-top:10px">${lblB}</div><div class="inp"><span>S/</span><input id="calcB" type="text" inputmode="text" placeholder="Ej: 3.33" oninput="calcRun()"></div><div id="calcBSum" class="dim" style="margin:4px 0 0"></div>
-      <div id="calcRes" class="note" style="margin-top:12px" data-total="${tot}" data-from="${d.from}" data-to="${d.to}" data-viewer="${d.viewer}">Escribe arriba lo que ya se yapearon y aquí te sale cuánto falta.</div>
+      <div id="calcRes" class="note" style="margin-top:12px" data-total="${tot}" data-from="${d.from}" data-to="${d.to}" data-viewer="${d.viewer}">Escribe arriba lo que ya se pagaron y aquí te sale cuánto falta.</div>
       </div></details>`;
   const bTxt = B.rows.length
     ? `<div class="card">${pairItems(B.rows, d.to)}<div class="tr"><b>Total que ${nm(d.to)} te debe a ti</b><span class="amt">− ${fmt(B.tot)}</span></div></div>`
