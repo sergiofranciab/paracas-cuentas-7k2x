@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paracas · Cuentas del viaje</title>
+<style>
+:root{--bg:#eef2f7;--ink:#0f172a;--mut:#64748b;--card:#fff;--line:#e2e8f0;--ok:#059669;--bad:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;line-height:1.35}
+header{background:linear-gradient(135deg,#0b1f3a,#1d4ed8 140%);color:#fff;padding:20px 16px 16px}
+header .in{max-width:640px;margin:0 auto}
+header h1{font-size:21px;font-weight:800;letter-spacing:-.3px}
+header p{font-size:12.5px;opacity:.8;margin-top:3px}
+nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 6px rgba(15,23,42,.06)}
+nav .in{max-width:640px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:9px 12px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:#334155;font-weight:600;font-size:13.5px;font-family:inherit;padding:7px 13px;border-radius:999px;display:flex;align-items:center;gap:6px;cursor:pointer}
+nav button i{width:9px;height:9px;border-radius:50%;display:inline-block}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav button.adm{border-color:#f59e0b;background:#fffbeb;color:#92400e}
+nav button.adm.on{background:#b45309;color:#fff;border-color:#b45309}
+.badge{background:#dc2626;color:#fff;border-radius:999px;font-size:11px;padding:0 6px;font-weight:800}
+main{max-width:640px;margin:0 auto;padding:14px 14px 70px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:800;margin:18px 2px 8px}
+h3{font-size:13px;margin:2px 0 4px}
+.hero{border-radius:18px;padding:18px 16px;color:#fff;margin-bottom:12px}
+.hero small{opacity:.85;font-size:13px}
+.hero .big{font-size:38px;font-weight:900;letter-spacing:-1px;margin:2px 0 8px}
+.hero .pay{background:rgba(255,255,255,.18);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.hero .pay small{font-size:11.5px;opacity:.8;font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:16px;margin-top:2px}
+.stat span{font-size:11px;color:var(--mut)}
+.av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+.tr{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.tr:last-child{border:0}
+.tr .arrow{color:var(--mut)}
+.tr .amt{margin-left:auto;font-weight:800}
+details{border-bottom:1px solid var(--line)}
+details:last-child{border:0}
+summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .ic{font-size:22px;width:30px;text-align:center}
+summary .t{flex:1;min-width:0}
+summary .t b{font-size:14.5px;display:block}
+summary .t span{font-size:12px;color:var(--mut)}
+summary .a{font-weight:800;font-size:15px;white-space:nowrap}
+summary .ch{color:var(--mut);font-size:11px;transition:transform .15s}
+details[open] summary .ch{transform:rotate(90deg)}
+.lines{padding:0 0 12px 40px;font-size:13px}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line)}
+.ln:first-child{border:0}
+.ln .s{color:var(--mut);font-size:11.5px;display:block}
+.ln b{white-space:nowrap}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:8px 10px;font-size:12px;margin-top:6px}
+.note.red{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.note.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
+.tag.me{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);text-align:right;padding:4px 4px}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 4px;border-top:1px solid var(--line);text-align:right}
+td b.neg{color:var(--bad)} td b.pos{color:var(--ok)}
+.btns{display:flex;gap:8px;margin:14px 0}
+.btn{flex:1;text-align:center;text-decoration:none;border:0;border-radius:12px;padding:13px 10px;font-weight:700;font-size:14.5px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.btn.wa{background:#16a34a;color:#fff}
+.btn.cp{background:#fff;border:1.5px solid var(--line)}
+.btn.dk{background:#0f172a;color:#fff}
+.btn.sm{padding:8px 10px;font-size:13px;flex:0 0 auto}
+.foot{font-size:11.5px;color:var(--mut);text-align:center;margin-top:18px;line-height:1.5}
+.math{font-size:13.5px;color:#334155;text-align:center;padding:4px 0 2px}
+.dim{color:var(--mut);font-size:12.5px;margin-top:6px}
+.asg{padding:12px 0;border-bottom:1px solid var(--line)}
+.asg:last-child{border:0}
+.asg .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.asg .top b{font-size:14px}
+.asg .s{color:var(--mut);font-size:11.5px;display:block;font-weight:400}
+.asg .am{font-weight:800;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pc{border:1.5px solid var(--line);background:#fff;color:#475569;font-weight:700;font-size:12.5px;font-family:inherit;padding:6px 10px;border-radius:9px;cursor:pointer}
+.pc.on{background:var(--c,#0f172a);border-color:var(--c,#0f172a);color:#fff}
+.pc.all{margin-left:auto}
+.pc.all.on{background:#0f172a;border-color:#0f172a}
+.inp{display:flex;align-items:center;gap:8px;margin-top:8px}
+.inp input{flex:1;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit}
+.rowmsg{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rowmsg:last-child{border:0}
+.rowmsg b{flex:1}
+.pay.clk{cursor:pointer}
+.pay.clk b:last-child{white-space:nowrap}
+.hint{font-size:12px;opacity:.9;margin-top:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.pk{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:17px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.pk:active{transform:scale(.97)}
+.btn.back{display:inline-block;flex:0 0 auto;margin:0 0 10px;padding:9px 14px;font-size:13.5px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>🌊 Paracas · Cuentas del viaje</h1><p>Vie 4 – Dom 6 dic 2026 · 6 amigos · todo en soles (S/)</p></div></header>
+<nav><div class="in" id="tabs"></div></nav>
+<main id="view"></main>
+
+<script id="data" type="application/json">{"people": [{"id": "sergio", "name": "Sergio", "color": "#4f46e5"}, {"id": "angel", "name": "Ángel", "color": "#d97706"}, {"id": "zafra", "name": "Zafra", "color": "#059669"}, {"id": "aldo", "name": "Aldo", "color": "#0891b2"}, {"id": "marcelo", "name": "Marcelo", "color": "#e11d48"}, {"id": "gonzalo", "name": "Gonzalo", "color": "#9333ea"}], "expenses": [{"id": "mov_marcelo", "icon": "⛽", "title": "Movilidad: auto de Marcelo (S/ 80 por persona)", "day": "Viaje", "payer": "marcelo", "note": "Gasto real: gasolina S/ 284.60 (138.00 + 146.60) + peajes S/ 90.20 (4 × 19.40 + 2 × 6.30) = S/ 374.80.", "lines": [{"label": "Cuota combustible + peajes: S/ 80 × 6", "amount": 48000, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"], "lock": true}], "group": "mov"}, {"id": "mov_aldo", "icon": "⛽", "title": "Movilidad: auto de Aldo (S/ 80 por persona)", "day": "Viaje", "payer": "aldo", "note": "Gasto real por confirmar (se asume igual al de Marcelo).", "lines": [{"label": "Cuota combustible + peajes: S/ 80 × 6", "amount": 48000, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"], "lock": true}], "group": "mov"}, {"id": "rest1", "icon": "🍗", "title": "Desayuno en el camino (tequeños, filetes, mostritos)", "day": "Viernes", "payer": "zafra", "note": "Boleta S/ 193.00", "lines": [{"label": "Tequeños de queso", "amount": 2500, "who": ["marcelo", "sergio"]}, {"label": "2 filetes de pollo (1 Marcelo, 1 Sergio)", "amount": 7800, "who": ["marcelo", "sergio"]}, {"label": "2 mostritos carretero (1 Zafra, 1 Ángel)", "amount": 6000, "who": ["zafra", "angel"]}, {"label": "Jarra de chicha morada", "amount": 3000, "who": ["sergio", "angel", "zafra", "marcelo"]}]}, {"id": "super", "icon": "🛒", "title": "Supermercado (Airbnb)", "day": "Viernes", "payer": "zafra", "note": "Boleta S/ 360.64, repartida en el divisor de boleta", "lines": [{"label": "Compra del súper, repartida producto por producto", "amount": 36064, "fixed": {"sergio": 8795, "zafra": 5764, "angel": 5677, "marcelo": 5329, "aldo": 5323, "gonzalo": 5176}, "detail": {"sergio": "25 ítems", "zafra": "23 ítems", "angel": "23 ítems", "marcelo": "22 ítems", "aldo": "22 ítems", "gonzalo": "21 ítems"}}]}, {"id": "condimentos", "icon": "🧂", "title": "Condimentos para el almuerzo", "day": "Viaje", "payer": "angel", "note": "Compra aparte de la del súper de S/ 360.64.", "lines": [{"label": "Condimentos (compra de Ángel)", "amount": 500, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "taxi_ida", "icon": "🚕", "title": "Taxi de ida a la discoteca", "day": "Viernes noche", "payer": "gonzalo", "note": "", "lines": [{"label": "Taxi de ida (Iván)", "amount": 2000, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "pisco", "icon": "🍸", "title": "Pisco en la discoteca", "day": "Viernes noche", "payer": "zafra", "note": "Solo entre 4: Marcelo y Aldo no tomaron.", "lines": [{"label": "Pisco de S/ 120", "amount": 12000, "who": ["sergio", "angel", "zafra", "gonzalo"]}]}, {"id": "taxi_vuelta", "icon": "🚕", "title": "Taxi de vuelta de la discoteca", "day": "Viernes noche", "payer": "sergio", "note": "", "lines": [{"label": "Taxi de vuelta", "amount": 2000, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "medias", "icon": "🧦", "title": "Medias antideslizantes (Yucapar)", "day": "Sábado", "payer": "sergio", "note": "Solo entre 4: Gonzalo y Aldo ya tenían.", "lines": [{"label": "4 pares de medias (S/ 12)", "amount": 1200, "who": ["sergio", "angel", "zafra", "marcelo"]}]}, {"id": "parqueo", "icon": "🅿️", "title": "Parqueo", "day": "Sábado", "payer": "sergio", "note": "", "lines": [{"label": "Parqueo", "amount": 500, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "almuerzo", "icon": "🦐", "title": "Almuerzo en Puerto Ballestas", "day": "Sábado", "payer": "zafra", "note": "Boleta S/ 421.00. Refresco de cortesía S/ 0.00.", "lines": [{"label": "Trío Marino (Ángel)", "amount": 7900, "who": ["angel"]}, {"label": "Trío Marino (Sergio)", "amount": 7900, "who": ["sergio"]}, {"label": "Fresa (Sergio)", "amount": 1700, "who": ["sergio"]}, {"label": "Trío Marino (Marcelo y Gonzalo, compartido)", "amount": 7900, "who": ["marcelo", "gonzalo"]}, {"label": "Leche de tigre en copa (Marcelo y Gonzalo)", "amount": 3500, "who": ["marcelo", "gonzalo"]}, {"label": "Rigatonni a lo Alfredo (Aldo)", "amount": 5900, "who": ["aldo"]}, {"label": "Chicharrón de pescado (Zafra)", "amount": 4500, "who": ["zafra"]}, {"label": "2 limonadas camu camu", "amount": 2800, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "salida_sab", "icon": "🌙", "title": "Salida del sábado en la noche", "day": "Sábado noche", "payer": "sergio", "note": "", "lines": [{"label": "Gasto de la salida (Mona Lisa y Percel)", "amount": 6000, "who": ["sergio", "angel", "zafra", "aldo", "marcelo", "gonzalo"]}]}, {"id": "desayuno", "icon": "🥐", "title": "Desayuno de hoy", "day": "Domingo", "payer": "aldo", "note": "Boleta S/ 146.00", "lines": [{"label": "Surtido (Gonzalo)", "amount": 1200, "who": ["gonzalo"]}, {"label": "Naranja con zanahoria (Sergio)", "amount": 1400, "who": ["sergio"]}, {"label": "Fresa con leche (Zafra)", "amount": 1400, "who": ["zafra"]}, {"label": "Fresa con leche (Ángel)", "amount": 1400, "who": ["angel"]}, {"label": "Pan con chancho al cilindro (Sergio)", "amount": 400, "who": ["sergio"]}, {"label": "2 tamales (Sergio y Marcelo)", "amount": 2800, "who": ["sergio", "marcelo"]}, {"label": "Jamón, queso y orégano (Sergio)", "amount": 350, "who": ["sergio"]}, {"label": "2 jamón, queso y orégano (Aldo)", "amount": 700, "who": ["aldo"]}, {"label": "2 jamón, queso y orégano (Zafra)", "amount": 700, "who": ["zafra"]}, {"label": "2 jamón, queso y orégano (Ángel)", "amount": 700, "who": ["angel"]}, {"label": "Naranja (Aldo)", "amount": 1200, "who": ["aldo"]}, {"label": "Naranja (Marcelo)", "amount": 1200, "who": ["marcelo"]}, {"label": "Pan con chancho al cilindro (Marcelo)", "amount": 400, "who": ["marcelo"]}, {"label": "Pan con chancho al cilindro (Gonzalo)", "amount": 400, "who": ["gonzalo"]}, {"label": "Agua 750 ml (Aldo)", "amount": 350, "who": ["aldo"]}]}], "final": true, "mov": {"fee": 8000, "marceloCost": 37480, "aldoCost": 37480, "assumed": true}}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const FINAL = !!D.final;
+const STORE = 'paracas_admin_v3';
+let ST = {assign:{}, amt:{}};
+if (!FINAL) { try { ST = JSON.parse(localStorage.getItem(STORE)) || ST; } catch(e){} }
+const save = () => { if (!FINAL) try { localStorage.setItem(STORE, JSON.stringify(ST)); } catch(e){} };
+
+const P = {}; D.people.forEach(p => P[p.id] = p);
+const IDS = D.people.map(p => p.id);
+const DRIVERS = ['marcelo','aldo'];
+const $ = s => document.querySelector(s);
+const fm = c => (c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt = c => 'S/ ' + fm(c);
+const nm = id => P[id].name;
+const av = id => `<span class="av" style="background:${P[id].color}">${nm(id)[0]}</span>`;
+const myShare = (e,id) => e.lines.reduce((a,l)=>a+(l.shares[id]||0),0);
+const grpName = t => t.group === 'mov' ? 'movilidad' : 'resto del viaje';
+
+/* ---------- CALCULO (todo en centavos enteros) ---------- */
+let C = null;
+function greedy(net){
+  const cred = IDS.filter(i=>net[i]>0).map(i=>[i,net[i]]).sort((a,b)=>a[1]-b[1]);
+  const deb = IDS.filter(i=>net[i]<0).map(i=>[i,-net[i]]).sort((a,b)=>a[1]-b[1]);
+  const out = []; let i = 0, j = 0;
+  while (i < deb.length && j < cred.length) {
+    const a = Math.min(deb[i][1], cred[j][1]);
+    out.push({from:deb[i][0], to:cred[j][0], amount:a, group:'rest'});
+    deb[i][1] -= a; cred[j][1] -= a;
+    if (!deb[i][1]) i++;
+    if (!cred[j][1]) j++;
+  }
+  return out;
+}
+function compute(){
+  let rot = 0, pendingAmt = 0, pendingCnt = 0;
+  const owed = {}, paid = {}, rOwed = {}, rPaid = {}, movPay = {};
+  IDS.forEach(i => { owed[i] = 0; paid[i] = 0; rOwed[i] = 0; rPaid[i] = 0; });
+  const expenses = D.expenses.map(e => {
+    const lines = e.lines.map((l,i) => {
+      const key = e.id + '#' + i;
+      const amount = l.amount;
+      let ids = l.fixed ? Object.keys(l.fixed) : (ST.assign[key] || l.who || []);
+      ids = IDS.filter(x => ids.includes(x));
+      const shares = {};
+      if (l.fixed) Object.assign(shares, l.fixed);
+      else if (ids.length) {
+        const n = ids.length, base = Math.floor(amount/n), rem = amount - base*n, start = rot % n; rot++;
+        ids.forEach(p => shares[p] = base);
+        for (let k = 0; k < rem; k++) shares[ids[(start+k) % n]]++;
+      }
+      return Object.assign({}, l, {key, amount, who: ids, shares, pending: !l.fixed && !ids.length && amount > 0});
+    });
+    return Object.assign({}, e, {lines, total: lines.reduce((a,l)=>a+l.amount,0)});
+  });
+  expenses.forEach(e => e.lines.forEach(l => {
+    if (l.pending) { pendingAmt += l.amount; pendingCnt++; return; }
+    paid[e.payer] += l.amount;
+    for (const p in l.shares) owed[p] += l.shares[p];
+    if (e.group === 'mov') {
+      for (const p in l.shares) if (p !== e.payer) { const k = p+'|'+e.payer; movPay[k] = (movPay[k]||0) + l.shares[p]; }
+    } else {
+      rPaid[e.payer] += l.amount;
+      for (const p in l.shares) rOwed[p] += l.shares[p];
+    }
+  }));
+  const net = {}, rNet = {};
+  IDS.forEach(i => { net[i] = paid[i] - owed[i]; rNet[i] = rPaid[i] - rOwed[i]; });
+  const movT = [];
+  Object.keys(movPay).forEach(k => { const [a,b] = k.split('|'); const d = movPay[k] - (movPay[b+'|'+a]||0);
+    if (d > 0) movT.push({from:a, to:b, amount:d, group:'mov'}); });
+  const transfers = movT.concat(greedy(rNet));
+  const aldoCost = ST.amt.aldoCost != null ? ST.amt.aldoCost : D.mov.aldoCost;
+  const mov = {fee: D.mov.fee, marceloCost: D.mov.marceloCost, aldoCost, assumed: ST.amt.aldoCost != null ? false : D.mov.assumed,
+               pool: D.mov.fee * 6};
+  const vis = expenses.filter(e => e.total > 0);
+  return {expenses, vis, owed, paid, net, transfers, pendingAmt, pendingCnt, mov,
+          total: vis.reduce((a,e)=>a+e.total,0)};
+}
+
+/* ---------- MENSAJES DE WHATSAPP ---------- */
+function waPerson(p){
+  const o = [`🌊 *PARACAS · Cuenta de ${nm(p)}*`, '_Todo en soles (S/)_', '', '*Tu parte, gasto por gasto:*'];
+  C.vis.forEach(e => {
+    const s = myShare(e,p); if (!s) return;
+    o.push(`• ${e.icon} ${e.title} _(${e.payer===p ? 'lo pagaste tú' : 'pagó '+nm(e.payer)})_: *${fm(s)}*`);
+    const parts = [];
+    e.lines.forEach(l => { const v = l.shares[p] || 0; if (!v) return;
+      const n = Object.keys(l.shares).length;
+      parts.push((l.detail && l.detail[p]) ? `${l.detail[p]} ${fm(v)}` : `${l.label.split(' (')[0]} ${fm(v)}` + (n>1 ? ` (entre ${n})` : '')); });
+    if (e.group !== 'mov' && (parts.length > 1 || e.lines.length > 1)) o.push('   _' + parts.join(' · ') + '_');
+  });
+  o.push('━━━━━━━━━━', `*Tu parte total:* S/ ${fm(C.owed[p])}`);
+  if (C.paid[p]) o.push(`*Ya adelantaste:* S/ ${fm(C.paid[p])} _(${C.vis.filter(e=>e.payer===p).map(e=>e.title.split(' (')[0].toLowerCase()).join(', ')})_`);
+  const n = C.net[p];
+  o.push(n<0 ? `*Saldo:* debes S/ ${fm(-n)}` : n>0 ? `*Saldo:* te deben S/ ${fm(n)}` : '*Saldo:* estás a mano ✅', '');
+  C.transfers.forEach(t => {
+    if (t.from===p) o.push(`💸 *Págale S/ ${fm(t.amount)} a ${nm(t.to)}* _(${grpName(t)})_`);
+    if (t.to===p) o.push(`✅ ${nm(t.from)} te paga S/ ${fm(t.amount)} _(${grpName(t)})_`);
+  });
+  o.push('', '_Movilidad: S/ 80 a cada conductor por persona; los conductores no se pagan entre sí. El resto del viaje va compensado. Pagos por Plin / Yape._');
+  if (C.pendingAmt > 0) o.push(`⚠️ _Cuenta provisional: faltan S/ ${fm(C.pendingAmt)} por asignar._`);
+  return o.join('\n');
+}
+function waGeneral(){
+  const o = ['🌊 *PARACAS · Cuentas del viaje*', `_Total del viaje: S/ ${fm(C.total)} (incluye movilidad a S/ 160 por persona) · todo en soles_`, '', '*Movilidad (S/ 80 a cada conductor):*'];
+  C.transfers.filter(t=>t.group==='mov').forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
+  o.push('_Marcelo y Aldo no se pagan entre sí._', '', '*Resto del viaje:*');
+  C.transfers.filter(t=>t.group!=='mov').forEach(t => o.push(`💸 ${nm(t.from)} → ${nm(t.to)}: *S/ ${fm(t.amount)}*`));
+  o.push('', '*Balance de cada uno (todo incluido):*');
+  IDS.forEach(p => { const n = C.net[p];
+    o.push(`• ${nm(p)}: parte ${fm(C.owed[p])} − adelantó ${fm(C.paid[p])} = *${n<0 ? 'debe '+fm(-n) : n>0 ? 'le deben '+fm(n) : 'a mano'}*`); });
+  o.push('', '*Quién pagó qué:*');
+  C.vis.forEach(e => o.push(`• ${e.icon} ${e.title}: ${fm(e.total)} _(pagó ${nm(e.payer)})_`));
+  if (C.mov.assumed) o.push('', '_El gasto real del auto de Aldo se asume igual al de Marcelo hasta confirmar._');
+  if (C.pendingAmt > 0) o.push(`⚠️ _Cuentas provisionales: faltan S/ ${fm(C.pendingAmt)} por asignar._`);
+  return o.join('\n');
+}
+const wa = key => key === 'general' ? waGeneral() : waPerson(key);
+
+/* ---------- UI ---------- */
+function whoShared(l){
+  const ids = Object.keys(l.shares), vals = ids.map(i=>l.shares[i]);
+  if (!ids.length) return '⏳ Sin asignar';
+  if (Math.max(...vals)-Math.min(...vals) <= 1){
+    const who = ids.length===6 ? 'Entre todos' : 'Entre ' + ids.map(nm).join(', ');
+    return who + (ids.length>1 ? ' · ' + fmt(l.amount/ids.length) + ' c/u' : '');
+  }
+  return ids.map(i => nm(i)+' '+fmt(l.shares[i])).join(' · ');
+}
+function waButtons(key){
+  return `<div class="btns">
+    <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa(key))}">📲 Enviar por WhatsApp</a>
+    <button class="btn cp" onclick="copyWA('${key}',this)">📋 Copiar mensaje</button></div>`;
+}
+function showText(t){
+  const o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:14px;max-width:560px;width:100%"><b>Mantén presionado el texto para copiarlo</b><textarea readonly style="width:100%;height:260px;margin:10px 0;font-size:13px;padding:8px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit"></textarea><button class="btn dk" style="width:100%">Cerrar</button></div>';
+  o.querySelector('textarea').value = t; o.querySelector('button').onclick = () => o.remove();
+  document.body.appendChild(o); o.querySelector('textarea').select();
+}
+function copyWA(key,btn){
+  const t = wa(key);
+  const done = () => { const o = btn.textContent; btn.textContent = '✅ ¡Copiado!'; setTimeout(()=>btn.textContent=o,1800); };
+  const fb = () => { const a=document.createElement('textarea'); a.value=t; a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} a.remove(); if (ok) done(); else showText(t); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fb); else fb();
+}
+const transfersHTML = list => list.map(t => `<div class="tr">${av(t.from)}<b>${nm(t.from)}</b><span class="arrow">→</span>${av(t.to)}<b>${nm(t.to)}</b><span class="amt">${fmt(t.amount)}</span></div>`).join('');
+const pendBanner = () => C.pendingAmt > 0 ? `<div class="note red">⏳ Cuentas provisionales: faltan asignar ${fmt(C.pendingAmt)} (${C.pendingCnt} ítems). Los saldos pueden cambiar.</div>` : '';
+
+let cur = 'general', detail = null;
+function tabs(){
+  const items = (FINAL ? [['home','Inicio','#0f172a']] : []).concat([['general','Resumen','#334155']]).concat(D.people.map(p=>[p.id,p.name,p.color]));
+  let h = items.map(([id,n,col]) => `<button class="${id===cur?'on':''}" onclick="show('${id}')"><i style="background:${col}"></i>${n}</button>`).join('');
+  if (!FINAL) h = `<button class="adm ${cur==='admin'?'on':''}" onclick="show('admin')">🛠 Asignar${C.pendingCnt?` <span class="badge">${C.pendingCnt}</span>`:''}</button>` + h;
+  $('#tabs').innerHTML = h;
+}
+
+function movCard(){
+  const m = C.mov, rows = [['marcelo', m.marceloCost, false], ['aldo', m.aldoCost, m.assumed]].map(([d,cost,ass]) => {
+    const left = m.pool - cost;
+    return `<tr><td>${av(d)} <b>${nm(d)}</b></td><td>${fmt(cost)}${ass?' <span class="dim">(supuesto)</span>':''}</td><td>${fmt(m.pool)}</td><td><b class="${left<0?'neg':'pos'}">${left<0?'−':''}${fmt(Math.abs(left))}</b></td></tr>`; }).join('');
+  return `<div class="card"><p style="font-size:14px;margin-bottom:8px">Cada persona paga <b>S/ 80 a Marcelo y S/ 80 a Aldo</b> (S/ 160 en total) por combustible + peajes. Los dos conductores <b>no se pagan entre sí</b>. Lo que sobre se lo quedan ellos.</p>
+    <table><tr><th>Auto</th><th>Gasto real</th><th>Juntan (80×6)</th><th>Sobra</th></tr>${rows}</table>
+    <p class="dim">Marcelo: gasolina S/ 284.60 (138.00 + 146.60) + peajes S/ 90.20 (4 × 19.40 + 2 × 6.30). El auto de Aldo se asume igual hasta confirmar su gasto real.</p></div>`;
+}
+
+function generalView(){
+  const bal = IDS.map(id => { const n = C.net[id];
+    return `<tr><td>${av(id)} <b>${nm(id)}</b></td><td>${fmt(C.owed[id])}</td><td>${fmt(C.paid[id])}</td>
+    <td><b class="${n<0?'neg':'pos'}">${n<0?'−':'+'}${fm(Math.abs(n))}</b></td></tr>`; }).join('');
+  const exps = C.vis.map(e => {
+    const lines = e.lines.map(l => `<div class="ln"><div>${l.label}<span class="s">${whoShared(l)}</span></div><b>${fmt(l.amount)}</b></div>`).join('');
+    return `<details data-k="g-${e.id}"><summary><span class="ic">${e.icon}</span><span class="t"><b>${e.title}</b><span>${e.day} · pagó ${nm(e.payer)}</span></span><span class="a">${fmt(e.total)}</span><span class="ch">▶</span></summary>
+      <div class="lines">${lines}${e.note?`<div class="note">${e.note}</div>`:''}</div></details>`;
+  }).join('');
+  const movT = C.transfers.filter(t=>t.group==='mov'), restT = C.transfers.filter(t=>t.group!=='mov');
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,#0f172a,#334155)"><small>Total del viaje (movilidad a S/ 160 por persona)</small><div class="big">${fmt(C.total)}</div><small>${C.vis.length} gastos · parte promedio ${fmt(C.total/6)} por persona</small></div>
+  ${pendBanner()}
+  <h2>1 · Movilidad (combustible + peajes)</h2>
+  ${movCard()}
+  <div class="card"><h3>Quién paga movilidad</h3>${transfersHTML(movT)}<p class="dim">Marcelo y Aldo no se pagan entre sí: sus S/ 80 se anulan.</p></div>
+  <h2>2 · Resto del viaje: ¿quién le paga a quién?</h2>
+  <div class="card">${transfersHTML(restT)}<p class="dim">Las deudas se compensan entre todos para hacer pocas transferencias.</p></div>
+  ${waButtons('general')}
+  <h2>Balance de cada uno (todo incluido)</h2>
+  <div class="card"><table><tr><th>Persona</th><th>Su parte</th><th>Adelantó</th><th>Saldo</th></tr>${bal}</table>
+  <p class="dim">Saldo = lo que adelantó − su parte. En rojo debe; en verde le deben. Los S/ 480 de cada auto cuentan como adelanto de su conductor.</p></div>
+  <h2>Todos los gastos (toca para ver el reparto)</h2>
+  <div class="card">${exps}</div>`;
+}
+
+function personView(id){
+  const p = P[id], owed = C.owed[id], paid = C.paid[id], net = C.net[id];
+  const out = C.transfers.filter(t=>t.from===id), inn = C.transfers.filter(t=>t.to===id);
+  const outH = out.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span>Págale a <b>${nm(t.to)}</b> <small>(${grpName(t)})</small></span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  const inH = inn.map(t=>`<div class="pay clk" onclick="openPay('${t.from}','${t.to}','${t.group}','${id}')"><span><b>${nm(t.from)}</b> te paga <small>(${grpName(t)})</small></span><b>${fmt(t.amount)} ›</b></div>`).join('');
+  let head;
+  if (net < 0) head = ['Te toca pagar (total)', fmt(-net)];
+  else if (net > 0) head = ['Te deben (neto)', fmt(net)];
+  else head = ['Estás a mano','S/ 0.00'];
+  const drvNote = DRIVERS.includes(id) ? `<p class="dim" style="color:#fff;opacity:.85">Tus S/ 80 de movilidad con el otro conductor se anulan entre ustedes.</p>` : '';
+
+  const mine = C.vis.filter(e => myShare(e,id) > 0);
+  const notIn = C.vis.filter(e => myShare(e,id) === 0).map(e=>e.title.split(' (')[0]);
+  const list = mine.map(e => {
+    const lines = e.lines.filter(l => l.shares[id]).map(l => {
+      const n = Object.keys(l.shares).length;
+      const sub = (l.detail && l.detail[id]) ? l.detail[id] : (n>1 ? `1/${n} de ${fmt(l.amount)}` : 'solo tú');
+      return `<div class="ln"><div>${l.label}<span class="s">${sub}</span></div><b>${fmt(l.shares[id])}</b></div>`; }).join('');
+    const quien = e.payer===id ? `lo pagaste tú<span class="tag me">✓</span>` : `pagó ${nm(e.payer)}`;
+    return `<details data-k="p-${e.id}"><summary><span class="ic">${e.icon}</span><span class="t"><b>${e.title}</b><span>${e.day} · ${quien}</span></span><span class="a">${fmt(myShare(e,id))}</span><span class="ch">▶</span></summary>
+      <div class="lines">${lines}${e.note?`<div class="note">${e.note}</div>`:''}</div></details>`;
+  }).join('');
+
+  const adv = C.vis.filter(e=>e.payer===id);
+  const advHTML = adv.length ? `<h2>Lo que adelantaste de tu bolsillo</h2><div class="card">` +
+    adv.map(e=>`<div class="tr"><span style="font-size:20px">${e.icon}</span><span>${e.title}<br><span class="dim">de esto, tu parte es ${fmt(myShare(e,id))}</span></span><span class="amt">${fmt(e.total)}</span></div>`).join('') +
+    `<div class="tr"><b>Total adelantado</b><span class="amt">${fmt(paid)}</span></div></div>` : '';
+
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,${p.color},#0f172a 170%)"><small>Hola ${p.name} 👋</small>
+    <div class="big">${head[1]}</div><small style="font-size:15px;font-weight:700">${head[0]}</small>${outH}${inH}${(out.length||inn.length)?'<div class="hint">👆 Toca un pago para ver el detalle de por qué</div>':''}${drvNote}</div>
+  ${pendBanner()}
+  <div class="stats">
+    <div class="stat"><span>Tu parte del viaje</span><b>${fmt(owed)}</b></div>
+    <div class="stat"><span>Adelantaste</span><b>${fmt(paid)}</b></div>
+    <div class="stat"><span>Saldo</span><b style="color:${net<0?'var(--bad)':'var(--ok)'}">${net<0?'−':'+'}${fmt(Math.abs(net))}</b></div></div>
+  <p class="math">${fmt(owed)} (tu parte) − ${fmt(paid)} (lo que adelantaste) = <b>${fmt(-net)}</b></p>
+  ${waButtons(id)}
+  <h2>Cómo se armó tu cuenta (toca cada gasto)</h2>
+  <div class="card">${list}
+    <div class="tr"><b>Tu parte total</b><span class="amt">${fmt(owed)}</span></div>
+    ${notIn.length?`<p class="dim">No participaste en: ${notIn.join(', ')}.</p>`:''}</div>
+  ${advHTML}
+  <p class="dim" style="text-align:center">Movilidad: S/ 80 a cada conductor por persona. El resto del viaje va compensado entre todos.</p>`;
+}
+
+/* ---------- ADMIN ---------- */
+function chips(l){
+  return `<div class="chips">` + D.people.map(p => `<button class="pc ${l.who.includes(p.id)?'on':''}" style="--c:${p.color}" onclick="tog('${l.key}','${p.id}')">${p.name}</button>`).join('') +
+    `<button class="pc all ${l.who.length===6?'on':''}" onclick="togAll('${l.key}')">Todos</button></div>`;
+}
+function findLine(key){ for (const e of C.expenses) for (const l of e.lines) if (l.key===key) return l; }
+function tog(key,id){ const l = findLine(key);
+  const a = l.who.includes(id) ? l.who.filter(x=>x!==id) : l.who.concat(id);
+  ST.assign[key] = IDS.filter(x=>a.includes(x)); save(); refresh(); }
+function togAll(key){ const l = findLine(key); ST.assign[key] = l.who.length===6 ? [] : IDS.slice(); save(); refresh(); }
+function setAldoCost(v){ const n = Math.round(parseFloat(String(v).replace(',','.'))*100);
+  if (isFinite(n) && n > 0) ST.amt.aldoCost = n; else delete ST.amt.aldoCost; save(); refresh(); }
+function resetAll(){ if (confirm('¿Borrar todas las asignaciones hechas y volver al inicio?')) { ST = {assign:{},amt:{}}; save(); refresh(); } }
+
+function exportFinal(){
+  if (C.pendingAmt > 0 && !confirm('Aún faltan ' + fmt(C.pendingAmt) + ' por asignar. ¿Descargar igual?')) return;
+  const baked = JSON.parse(JSON.stringify(D)); baked.final = true;
+  C.expenses.forEach(ce => { const be = baked.expenses.find(x => x.id===ce.id);
+    ce.lines.forEach((l,i) => { const bl = be.lines[i]; if (!bl.fixed) bl.who = l.who; }); });
+  baked.mov.aldoCost = C.mov.aldoCost; baked.mov.assumed = C.mov.assumed;
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector('#data').textContent = JSON.stringify(baked);
+  clone.querySelector('#view').innerHTML = ''; clone.querySelector('#tabs').innerHTML = '';
+  const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  a.download = 'cuentas_paracas_final.html'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function adminView(){
+  const pend = []; C.expenses.forEach(e => e.lines.forEach(l => { if (l.pending) pend.push({e,l}); }));
+  const pendHTML = pend.length
+    ? pend.map(({e,l}) => `<div class="asg"><div class="top"><b>${l.label}<span class="s">${e.title} · pagó ${nm(e.payer)}</span></b><span class="am">${fmt(l.amount)}</span></div>${chips(l)}</div>`).join('')
+    : '<div class="note ok">✅ No queda nada sin asignar.</div>';
+  const m = C.mov, over = m.aldoCost > m.pool;
+  const aldoHTML = `<div class="asg"><div class="top"><b>Gasto real del auto de Aldo (combustible + peajes)<span class="s">${m.assumed ? 'Hoy se asume igual al de Marcelo (S/ 374.80).' : 'Valor real ingresado.'} Solo sirve para calcular cuánto le sobra; no cambia lo que paga cada uno.</span></b></div>
+    <div class="inp"><span>S/</span><input type="number" inputmode="decimal" step="0.01" min="0" value="${(m.aldoCost/100).toFixed(2)}" onchange="setAldoCost(this.value)"></div>
+    ${over ? `<div class="note red">⚠️ Supera lo que se junta (${fmt(m.pool)}): faltaría ${fmt(m.aldoCost - m.pool)} para cubrir su auto.</div>` : `<div class="note ok">Le sobran ${fmt(m.pool - m.aldoCost)} (comisión por manejar).</div>`}</div>`;
+  const msgs = [['general','Resumen general']].concat(IDS.map(i=>[i,nm(i)])).map(([k,n]) =>
+    `<div class="rowmsg">${k==='general'?'<span class="av" style="background:#334155">∑</span>':av(k)}<b>${n}</b>
+      <a class="btn wa sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(wa(k))}">WhatsApp</a>
+      <button class="btn cp sm" onclick="copyWA('${k}',this)">Copiar</button></div>`).join('');
+  const all = C.expenses.filter(e => e.lines.some(l => !l.fixed && !l.lock)).map(e => {
+    const ls = e.lines.filter(l => !l.fixed && !l.lock).map(l =>
+      `<div class="asg" style="padding:8px 0"><div class="top"><b style="font-size:13px">${l.label}</b><span class="am">${fmt(l.amount)}</span></div>${chips(l)}</div>`).join('');
+    return `<details data-k="a-${e.id}"><summary><span class="ic">${e.icon}</span><span class="t"><b>${e.title}</b><span>pagó ${nm(e.payer)}</span></span><span class="ch">▶</span></summary><div class="lines" style="padding-left:0">${ls}</div></details>`;
+  }).join('');
+  return `
+  <div class="hero" style="background:linear-gradient(135deg,#b45309,#451a03 170%)"><small>🛠 Modo admin · solo tú ves esto</small>
+    <div class="big">${C.pendingAmt>0 ? fmt(C.pendingAmt) : '¡Todo asignado!'}</div>
+    <small style="font-size:15px;font-weight:700">${C.pendingAmt>0 ? `por asignar · ${C.pendingCnt} ítems` : 'Ya puedes descargar la versión final'}</small></div>
+  <h2>⏳ Pendientes por asignar (toca los nombres)</h2>
+  <div class="card">${pendHTML}</div>
+  <h2>Movilidad: gasto real de Aldo</h2>
+  <div class="card">${aldoHTML}</div>
+  <h2>Versión final para los chicos</h2>
+  <div class="card"><p class="dim" style="margin:0 0 10px">Genera un archivo igual a esta página pero sin el modo admin, con todo lo que asignaste ya fijo. Ese es el que se manda a los chicos.</p>
+    <div class="btns" style="margin:0"><button class="btn dk" onclick="exportFinal()">⬇️ Descargar versión final</button></div></div>
+  <h2>Mensajes de WhatsApp (se actualizan solos)</h2>
+  <div class="card">${msgs}</div>
+  <h2>Revisar o cambiar lo ya asignado</h2>
+  <div class="card">${all}</div>
+  <div class="btns"><button class="btn cp" onclick="resetAll()">↺ Borrar mis asignaciones</button></div>`;
+}
+
+/* ---------- INICIO Y DETALLE DE PAGOS ---------- */
+function homeView(){
+  return `<div class="hero" style="background:linear-gradient(135deg,#0f172a,#1d4ed8 160%)"><small>Cuentas del viaje a Paracas</small><div class="big" style="font-size:32px">¿Quién eres?</div><small>Toca tu nombre para ver cuánto te toca y por qué</small></div>
+  <div class="pick">${D.people.map(p=>`<button class="pk" onclick="show('${p.id}')"><span class="av" style="background:${p.color};width:44px;height:44px;font-size:20px">${p.name[0]}</span><b>${p.name}</b></button>`).join('')}</div>
+  <div class="btns"><button class="btn cp" onclick="show('general')">📊 Ver el resumen de todos</button></div>`;
+}
+function openPay(from,to,group,viewer){ location.hash = ['pay',from,to,group,viewer].join('-'); }
+function expLines(e,p){
+  return e.lines.filter(l => l.shares[p]).map(l => {
+    const n = Object.keys(l.shares).length;
+    const sub = (l.detail && l.detail[p]) ? l.detail[p] : (n>1 ? `1/${n} de ${fmt(l.amount)}` : 'solo tú');
+    return `<div class="ln"><div>${l.label}<span class="s">${sub}</span></div><b>${fmt(l.shares[p])}</b></div>`; }).join('');
+}
+function stmt(p){
+  const owedRows = [], paidRows = []; let A = 0, B = 0;
+  C.vis.filter(e => e.group !== 'mov').forEach(e => {
+    const s = myShare(e,p);
+    if (e.payer !== p) { if (s > 0) { owedRows.push({e,s}); A += s; } }
+    else { const rest = e.lines.reduce((a,l)=>a+(l.pending?0:l.amount),0) - s; if (rest > 0) { paidRows.push({e,rest,s}); B += rest; } }
+  });
+  return {owedRows, paidRows, A, B};
+}
+function movDetail(d){
+  const m = C.mov, cost = d.to==='marcelo' ? m.marceloCost : m.aldoCost, ass = d.to==='aldo' && m.assumed;
+  const det = d.to==='marcelo'
+    ? `<div class="ln"><div>Gasolina (2 cargas)<span class="s">S/ 138.00 + S/ 146.60</span></div><b>S/ 284.60</b></div><div class="ln"><div>Peajes<span class="s">4 × S/ 19.40 + 2 × S/ 6.30</span></div><b>S/ 90.20</b></div>`
+    : `<div class="ln"><div>Combustible + peajes del auto de Aldo<span class="s">${ass ? 'Aún por confirmar: se asume igual al de Marcelo' : 'Gasto real'}</span></div><b>${fmt(cost)}</b></div>`;
+  return `<h2>Por qué pagas esto</h2><div class="card">
+    <p style="font-size:14px;margin-bottom:8px">Cada persona aporta <b>S/ 80</b> para el combustible y los peajes del auto de <b>${nm(d.to)}</b>. Son 6 personas, así que ese auto junta ${fmt(m.pool)}.</p>
+    <h3>Gasto real del auto</h3><div class="lines" style="padding:0">${det}<div class="ln"><b>Total gastado</b><b>${fmt(cost)}</b></div></div>
+    <p class="dim">Entre 6 saldría a ${fmt(Math.round(cost/6))} por persona. Se cobra S/ 80 fijos y lo que sobra (${fmt(m.pool-cost)}) se lo queda ${nm(d.to)} por manejar. Marcelo y Aldo no se pagan entre sí.</p></div>`;
+}
+function restDetail(d){
+  const s = stmt(d.from), byPayer = {};
+  s.owedRows.forEach(r => { (byPayer[r.e.payer] = byPayer[r.e.payer] || []).push(r); });
+  const owedH = Object.keys(byPayer).map(q => { const rows = byPayer[q], sub = rows.reduce((a,r)=>a+r.s,0);
+    const items = rows.map(r => `<details data-k="d-${q}-${r.e.id}"><summary><span class="ic">${r.e.icon}</span><span class="t"><b>${r.e.title}</b><span>${r.e.day}</span></span><span class="a">${fmt(r.s)}</span><span class="ch">▶</span></summary><div class="lines">${expLines(r.e,d.from)}</div></details>`).join('');
+    return `<h3 style="margin:12px 0 2px">Lo pagó ${nm(q)} · subtotal ${fmt(sub)}</h3>${items}`; }).join('');
+  const paidH = s.paidRows.map(r => `<div class="tr"><span style="font-size:20px">${r.e.icon}</span><span>${r.e.title}<br><span class="dim">pagó ${nm(d.from)} ${fmt(r.e.total)} · su parte ${fmt(r.s)}</span></span><span class="amt">${fmt(r.rest)}</span></div>`).join('');
+  const others = C.transfers.filter(x => x.group!=='mov' && x.from===d.from);
+  const split = others.length > 1 ? `<p class="dim" style="text-align:center">Este total se reparte así: ${others.map(x=>nm(x.to)+' '+fmt(x.amount)).join(' · ')}.</p>` : '';
+  return `<h2>1 · Lo que consumió ${nm(d.from)} y pagaron otros</h2><div class="card">${owedH || '<p class="dim">Nada.</p>'}
+      <div class="tr"><b>Total por lo que otros pagaron</b><span class="amt">${fmt(s.A)}</span></div></div>
+    <h2>2 · Lo que pagó ${nm(d.from)} y consumieron otros</h2><div class="card">${paidH || '<p class="dim">No pagó ningún gasto del resto del viaje.</p>'}
+      <div class="tr"><b>Total que le deben por lo que pagó</b><span class="amt">− ${fmt(s.B)}</span></div></div>
+    <h2>3 · Resultado</h2><div class="card"><p class="math">${fmt(s.A)} − ${fmt(s.B)} = <b>${fmt(s.A - s.B)}</b></p>${split}
+      <p class="dim" style="text-align:center">Todo se junta y se compensa entre todos: en vez de pagarle a cada uno por separado, ${nm(d.from)} paga una sola vez a <b>${nm(d.to)}</b>, a quien más se le debe.</p></div>`;
+}
+function payView(d){
+  const t = C.transfers.find(x => x.from===d.from && x.to===d.to && x.group===d.group);
+  const back = `<button class="btn cp back" onclick="show('${d.viewer}')">← Volver</button>`;
+  if (!t) return back + '<div class="card">Este pago ya no existe con los datos actuales.</div>';
+  const hero = `<div class="hero" style="background:linear-gradient(135deg,${P[d.from].color},${P[d.to].color})"><small>${d.group==='mov' ? 'Movilidad (combustible + peajes)' : 'Resto del viaje'}</small>
+    <div class="big" style="font-size:30px">${nm(d.from)} → ${nm(d.to)}</div><div class="big">${fmt(t.amount)}</div><small>Pago por Plin / Yape</small></div>`;
+  return back + hero + (d.group==='mov' ? movDetail(d) : restDetail(d));
+}
+
+function render(){
+  C = compute(); tabs();
+  const open = [...document.querySelectorAll('details[open]')].map(d => d.dataset.k);
+  $('#view').innerHTML = (detail ? payView(detail) : cur==='admin' && !FINAL ? adminView() : cur==='home' ? homeView() : cur==='general' ? generalView() : personView(cur)) +
+    '<p class="foot">Montos redondeados al centavo.</p>';
+  document.querySelectorAll('details').forEach(d => { if (open.includes(d.dataset.k)) d.open = true; });
+}
+function refresh(){ const y = window.scrollY; render(); window.scrollTo(0,y); }
+function route(){
+  const h = (location.hash||'').slice(1).split('-');
+  detail = null;
+  if (h[0]==='pay' && IDS.includes(h[1]) && IDS.includes(h[2])) {
+    detail = {from:h[1], to:h[2], group:h[3]||'rest', viewer: IDS.includes(h[4]) ? h[4] : h[1]}; cur = detail.viewer; }
+  else if ((h[0]==='admin' && !FINAL) || h[0]==='general' || h[0]==='home' || IDS.includes(h[0])) cur = h[0];
+  else cur = FINAL ? 'home' : 'admin';
+  render(); window.scrollTo(0,0);
+}
+function show(id){ if ((location.hash||'').slice(1) === id) route(); else location.hash = id; }
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
